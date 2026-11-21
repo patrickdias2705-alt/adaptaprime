@@ -1,0 +1,99 @@
+.section {
+  background: #05070c;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(26, 140, 255, 0.35);
+  border-radius: 16px;
+  background: #0b0f18;
+  color: #fff;
+  scroll-margin-top: 96px;
+}
+
+.card img,
+.placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  background: radial-gradient(circle at 70% 30%, rgba(26, 140, 255, 0.35), transparent 60%), #05070c;
+}
+
+.placeholder span {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #fff;
+  color: #05070c;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.placeholder strong {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  line-height: 1.1;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.body h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.body p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.body > :last-child {
+  margin-top: auto;
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: #fff !important;
+  font-size: 1.75rem;
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+.price small {
+  color: #1a8cff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.note {
+  margin-top: 24px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+}

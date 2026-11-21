@@ -77,6 +77,7 @@ export function getLeadPageLabel(pathname: string) {
   if (pathname.startsWith("/solucoes/")) return "Página de categoria";
   if (pathname === "/sobre") return "Sobre nós";
   if (pathname === "/contato") return "Contato";
+  if (pathname === "/black-friday") return "Black Friday";
   return "Site institucional";
 }
 
