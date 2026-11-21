@@ -24,14 +24,14 @@ const offers = [
   {
     id: "ucla",
     title: "50 UCLAs",
-    detail: "UCLA calcinável para a sua prótese sobre implante.",
+    detail: "UCLAs calcináveis com parafuso, para mini pilar (MP) ou HE.",
     price: "R$ 445,00",
     request: "quero a oferta Black Friday de 50 UCLAs por R$ 445",
   },
   {
     id: "pilar-solda",
     title: "50 Pilares para Solda",
-    detail: "Pilar para solda em quantidade para o laboratório ou a clínica.",
+    detail: "Pilares para solda com parafuso, para mini pilar (MP) ou HE.",
     price: "R$ 695,00",
     request: "quero a oferta Black Friday de 50 pilares para solda por R$ 695",
   },
