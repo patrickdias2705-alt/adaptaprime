@@ -39,7 +39,8 @@ export function Countdown() {
   return (
     <div className={styles.countdown} role="timer" aria-live="off">
       <p>
-        <strong>Estoque limitado.</strong> As ofertas terminam em 30/11 às 23h59 ou quando o lote acabar.
+        <strong>Black Friday acabando</strong>
+        <span className={styles.longText}>Estoque limitado: as ofertas terminam em 30/11 às 23h59 ou quando o lote acabar.</span>
       </p>
       <div className={styles.clock} aria-label="Tempo restante">
         {split(left ?? 0).map(([label, value]) => (
