@@ -26,6 +26,7 @@ const offers = [
     title: "50 UCLAs",
     detail: "UCLAs calcináveis com parafuso, para mini pilar (MP) ou HE.",
     price: "R$ 445,00",
+    image: "/black-friday/ucla.jpg",
     request: "quero a oferta Black Friday de 50 UCLAs por R$ 445",
   },
   {
@@ -33,6 +34,7 @@ const offers = [
     title: "50 Pilares para Solda",
     detail: "Pilares para solda com parafuso, para mini pilar (MP) ou HE.",
     price: "R$ 695,00",
+    image: "/black-friday/pilar-solda.jpg",
     request: "quero a oferta Black Friday de 50 pilares para solda por R$ 695",
   },
   {
