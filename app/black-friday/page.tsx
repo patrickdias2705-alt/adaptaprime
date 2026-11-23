@@ -4,6 +4,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { createPageMetadata } from "@/lib/metadata";
 import { getWhatsAppUrl } from "@/lib/site-config";
 import styles from "./BlackFriday.module.css";
+import { Countdown } from "./Countdown";
 
 export const metadata = createPageMetadata(
   "Black Friday",
@@ -56,19 +57,16 @@ export default function BlackFridayPage() {
         description="Preço fechado, frete grátis para todo o Brasil e atendimento direto pelo WhatsApp. Escolha a oferta e fale com a nossa equipe."
       />
       <section className={`section ${styles.section}`} aria-label="Ofertas da Black Friday">
+        <div className="shell">
+          <Countdown />
+        </div>
         <div className={`shell ${styles.grid}`}>
           {offers.map((offer) => (
             <article key={offer.id} id={offer.id} className={styles.card}>
-              {offer.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={offer.image} alt={`${offer.title} por ${offer.price} com frete grátis`} width="1080" height="1080" loading="lazy" decoding="async" />
-              ) : (
-                <div className={styles.placeholder} aria-hidden="true">
-                  <span>Black Friday</span>
-                  <strong>{offer.title}</strong>
-                </div>
-              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={offer.image} alt={`${offer.title} por ${offer.price} com frete grátis`} width="1080" height="1080" loading="lazy" decoding="async" />
               <div className={styles.body}>
+                <span className={styles.badge}>Estoque limitado</span>
                 <h2>{offer.title}</h2>
                 <p>{offer.detail}</p>
                 <p className={styles.price}>{offer.price}<small>Frete grátis</small></p>

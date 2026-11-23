@@ -231,15 +231,17 @@ test("serves complete, indexable legal pages and the official brand favicon", as
     }
   }
   const home = await (await render()).text();
-  assert.match(home, /<link rel="icon" href="\/favicon\.png"[^>]*sizes="500x500"/);
+  // Google Search needs a square favicon sized in multiples of 48px.
+  assert.match(home, /<link rel="icon" href="\/favicon\.ico" sizes="48x48"/);
+  assert.match(home, /<link rel="icon" href="\/icon-192\.png"[^>]*sizes="192x192"/);
   assert.doesNotMatch(home, /href="\/favicon\.svg"/);
-  const icon = await render("/favicon.png");
+  assert.equal((await render("/favicon.ico")).status, 200);
+  const icon = await render("/icon-192.png");
   assert.equal(icon.status, 200);
   assert.match(icon.headers.get("content-type") ?? "", /image\/png/);
   const bytes = Buffer.from(await icon.arrayBuffer());
-  assert.equal(bytes.readUInt32BE(16), 500);
-  assert.equal(bytes.readUInt32BE(20), 500);
-  assert.deepEqual(bytes, await readFile(new URL("../public/brand/adapta-prime-symbol-mobile.png", import.meta.url)));
+  assert.equal(bytes.readUInt32BE(16), 192);
+  assert.equal(bytes.readUInt32BE(20), 192);
 });
 
 test("does not server-load marketing tags, exposes privacy choices and protects CRM indexing", async () => {

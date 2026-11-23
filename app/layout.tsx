@@ -23,9 +23,14 @@ export const metadata: Metadata = {
   },
   alternates: siteConfig.siteUrl ? { canonical: siteConfig.siteUrl } : undefined,
   icons: {
-    icon: [{ url: "/favicon.png", type: "image/png", sizes: "500x500" }],
-    shortcut: "/favicon.png",
-    apple: [{ url: "/brand/adapta-prime-symbol-mobile.png", sizes: "500x500", type: "image/png" }],
+    // Google Search only shows square favicons sized in multiples of 48px.
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: "Adapta Prime | Precisão para a rotina clínica",
