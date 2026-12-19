@@ -83,19 +83,6 @@ html:has(.public-store),body:has(.public-store){background:white}
 .store-price small {font-size:14px;color:var(--muted);letter-spacing:0;font-weight:460;margin-left:7px}
 .store-pricing .store-lot {font-size:14px;color:var(--muted);margin:7px 0 0;line-height:1.4}
 .store-lot b {color:var(--navy);font-weight:650;white-space:nowrap}
-.store-reference {width:fit-content;font-size:12px;line-height:18px;display:flex;align-items:center;gap:5px;margin-bottom:6px;color:var(--muted)}
-.store-reference s {font-size:14px;font-weight:550;text-decoration-thickness:1.5px;text-decoration-color:#ac432f}
-.store-reference:hover,.store-sources a {color:var(--blue)}
-.store-reference svg,.store-sources svg {width:15px;height:15px;flex:none}
-.store-sources {color:var(--muted);font-size:13px;margin-top:16px;line-height:1.65}
-.store-sources summary {display:flex;gap:6px;width:fit-content;align-items:center;font-weight:550;list-style:none}
-.store-sources summary::-webkit-details-marker {display:none}
-.store-sources summary::after {content:"+";font-size:16px}
-.store-sources[open] summary::after {content:"−"}
-.store-sources p {margin:10px 0;max-width:90ch}
-.store-sources li {padding:5px 8px;scroll-margin:22vh}
-.store-sources li:target {background:var(--pale)}
-.store-sources a {text-decoration:underline;text-underline-offset:3px}
 .store-saving {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;color:var(--muted);font-size:13px}
 .store-saving b {background:#dbf7eb;color:#00673e;border-radius:5px;padding:2px 6px}
 .free-shipping {font-size:13px;color:#08744e;font-weight:620;gap:6px;margin:12px 0 17px}
@@ -234,11 +221,8 @@ body:has(.store-dialog[open]) {overflow:hidden}
   .offer-content .free-shipping {margin:6px 0 10px}
   .offer-content .store-order {min-height:44px}
   .offer-content .store-pricing .store-lot {margin-top:4px}
-  .offer-content .store-reference {margin-bottom:4px}
 }
 @media(min-width:961px) and (max-width:1130px) {
-  .store-reference {font-size:11px;gap:3px}
-  .store-reference s {font-size:12px}
   .offer-badge {font-size:11px;left:8px;top:8px}
   .offer-content h3 {font-size:18px}
 }

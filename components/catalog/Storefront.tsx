@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { offers, brl, lotDiscount, retailExamples, type Offer } from "@/lib/offers";
+import { offers, brl, lotDiscount, type Offer } from "@/lib/offers";
 import { getWhatsAppUrl } from "@/lib/site-config";
 import { products } from "@/lib/products";
 import { consentReadyEvent, pushMeasurement } from "@/lib/measurement";
@@ -16,20 +16,14 @@ function itemData(offer: Offer) {
     price: offer.total / 100, quantity: 1, units_per_pack: offer.quantity };
 }
 
-function Price({ offer, detail = false }: { offer: Offer; detail?: boolean }) {
+function Price({ offer }: { offer: Offer }) {
   const [whole, cents] = brl(offer.total / offer.quantity).split(",");
   const discount = lotDiscount(offer);
-  const example = retailExamples[offer.id];
   return <div className="store-pricing">
-    {discount ? <div className="store-saving">
+    {discount && <div className="store-saving">
       <s>Lote de R$ {brl(discount.previous)}</s>
       <b>{discount.percent}% OFF</b>
-    </div> : !detail && example.unit * offer.quantity > offer.total && (
-      <a className="store-reference" href={`#referencia-${offer.id}`}
-        aria-label={`Ver referência de ${example.variant} avulso em outra loja, R$ ${brl(example.unit)}`}>
-        <s>R$ {brl(example.unit)}</s> {example.variant} avulso em outra loja <StoreIcon name="info" />
-      </a>
-    )}
+    </div>}
     <p className="store-price"><span>R$</span> {whole}<sup>,{cents}</sup> <small>/ un.</small></p>
     <p className="store-lot">{offer.quantity} unidades por <b>R$ {brl(offer.total)}</b></p>
   </div>;
@@ -66,7 +60,7 @@ function QuickView({ offer, onClose }: { offer: Offer; onClose: () => void }) {
         <fieldset><legend>{offer.optionLabel} <small>(opcional)</small></legend>
           {offer.options.map(opt => <button key={opt} aria-pressed={option === opt} onClick={() => setOption(opt === option ? "" : opt)}>{opt}</button>)}
         </fieldset>
-        <Price offer={offer} detail />
+        <Price offer={offer} />
         <Order offer={offer} option={option} detail />
         <a className="store-volume" target="_blank" rel="noreferrer"
           data-whatsapp-cta="true" data-lead-stage="product" data-lead-interest={offer.name}
@@ -133,18 +127,6 @@ export function Storefront({ featured }: { featured?: string }) {
             </div>
           </article>)}
         </div>
-        <details className="store-sources">
-          <summary><StoreIcon name="info" />Como comparamos os preços?</summary>
-          <p>Os preços avulsos riscados são exemplos de outras lojas consultadas em 18/12/2026.
-            A Adapta oferece o preço por unidade na compra do lote indicado.
-            Marcas, medidas, apresentações, frete e condições de pagamento podem variar.</p>
-          <ul>{offers.filter(o => !lotDiscount(o)).map(o => {
-            const ref = retailExamples[o.id];
-            return <li key={o.id} id={`referencia-${o.id}`}>
-              {ref.description} • R$ {brl(ref.unit)} na <a href={ref.url} target="_blank" rel="noreferrer">{ref.store} ↗</a>
-            </li>;
-          })}</ul>
-        </details>
         {selected && <QuickView offer={selected} onClose={() => select(null)} />}
       </section>
       <div className="store-benefits">

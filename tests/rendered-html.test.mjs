@@ -57,12 +57,25 @@ async function render(path = "/") {
   });
 }
 
+function checkStorefrontLinks(html) {
+  const store = "https://adaptaprime.com";
+  const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)];
+  assert.ok(links.length > 0);
+  for (const [, href] of links) {
+    const url = new URL(href, store);
+    if (url.origin === store) continue;
+    assert.equal(url.origin + url.pathname, "https://wa.me/553175255290");
+  }
+  assert.doesNotMatch(html, /outra[s]? loja[s]?|Como comparamos os preços|store-reference|store-sources/i);
+}
+
 test("renders all four priced offers before scripts run", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
+  checkStorefrontLinks(html);
   assert.match(html, /<html[^>]*lang="pt-BR"/i);
   assert.match(html, /<title>Distribuidora de Produtos Odontológicos \| Adapta Prime<\/title>/i);
   assert.match(html, /Ofertas em destaque/);
@@ -231,9 +244,11 @@ test("renders the about page and lightweight logo before the viewer starts", asy
 
 test("renders campaign pages with the selected offer first", async () => {
   const promo = await (await render("/black-friday")).text();
+  checkStorefrontLinks(promo);
   assert.match(promo, /data-offer-id="mini-pilar"/);
   for (const id of ["ucla", "mini-pilar", "pilar-solda", "lumina"]) {
     const html = await (await render("/ofertas/" + id + "?utm_source=google&utm_medium=cpc")).text();
+    checkStorefrontLinks(html);
     assert.equal(html.match(/data-banner="([^"]+)"/)?.[1], id === "ucla" ? "ofertas" : id);
     assert.equal(html.match(/data-offer-id="([^"]+)"/)?.[1], id);
     assert.equal((html.match(/data-offer-id="/g) ?? []).length, 4);

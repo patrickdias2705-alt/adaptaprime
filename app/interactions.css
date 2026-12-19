@@ -42,8 +42,7 @@
   .public-store .campaign-stage[data-direction="back"] {--travel:-16px}
   .public-store .campaign-stage[data-direction] .campaign-slide:not([hidden]) {animation:change-banner 320ms var(--press-ease)}
   .public-store .store-faq summary svg {transition:transform .18s var(--press-ease)}
-  .public-store :is(.store-faq,.store-sources) details[open] p,
-  .public-store .store-sources[open] :is(p,ul) {animation:reveal-copy 180ms var(--press-ease)}
+  .public-store .store-faq details[open] p {animation:reveal-copy 180ms var(--press-ease)}
   .public-store dialog[open] {animation:show-dialog 240ms var(--press-ease)}
   .public-store dialog[open]::backdrop {animation:show-backdrop .15s ease-out}
   .public-store .offer-card {transition:border-color .14s,box-shadow .15s}

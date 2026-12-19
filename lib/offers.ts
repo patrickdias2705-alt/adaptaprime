@@ -30,26 +30,6 @@ export const offers = [
 export type Offer = typeof offers[number];
 export const brl = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
-// Retail examples, each for one specific variant. Never use these for an OFF badge.
-export const retailExamples = {
-  "mini-pilar": {
-    unit: 5000, variant: "CM", store: "Dental Dom", description: "Mini Pilar Reto Cone Morse 11,5°",
-    url: "https://www.dentaldom.com.br/mini-pilar-reto-cm-doxis-universal-11-5",
-  },
-  ucla: {
-    unit: 1316, variant: "MP", store: "OK Dental", description: "UCLA calcinável para mini pilar com parafuso, à vista",
-    url: "https://www.okdental.com.br/instrumentais/ucla-calcinavel-para-mini-pilar",
-  },
-  "pilar-solda": {
-    unit: 3600, variant: "MP", store: "LockFit", description: "Cilindro de titânio para soldagem em mini pilar",
-    url: "https://www.lockfit.com.br/produtos/cilindro-de-mini-pilar-para-soldagem-titanio/",
-  },
-  lumina: {
-    unit: 13066, variant: "Bone", store: "OK Dental", description: "Enxerto ósseo bovino Lumina Bone da Critéria, à vista",
-    url: "https://www.okdental.com.br/implantodontia/enxertos/enxertos-bovinos",
-  },
-} as const;
-
 // Add only verified previous totals in cents for the exact same lot and terms.
 const previousTotals: Partial<Record<Offer["id"], number>> = {};
 

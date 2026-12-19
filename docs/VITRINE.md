@@ -2,14 +2,9 @@
 
 As imagens são ilustrações geradas com a ferramenta integrada ImageGen a partir das artes da Adapta Prime em `public/black-friday`. Os quatro arquivos de produto em `public/ofertas` foram exportados em WebP com transparência e o banner em WebP opaco. Antes de divulgar, confira dimensões e embalagens com a equipe. O texto das ofertas é editável em `lib/offers.ts`.
 
-## Referências de preço
+## Preços da Adapta Prime
 
-Os valores riscados com indicação de outra loja comparam uma unidade avulsa de um exemplo específico ao preço por unidade no lote. Eles não representam o preço anterior da Adapta. Marcas, variantes e condições podem diferir. Confira os anúncios antes de iniciar cada campanha e revise a data exibida junto às fontes. A chamada de tempo limitado depende do período real definido pela equipe comercial e não expira automaticamente.
-
-- [Mini Pilar CM na Dental Dom](https://www.dentaldom.com.br/mini-pilar-reto-cm-doxis-universal-11-5)
-- [UCLA para mini pilar na OK Dental](https://www.okdental.com.br/instrumentais/ucla-calcinavel-para-mini-pilar)
-- [Cilindro para soldagem na LockFit](https://www.lockfit.com.br/produtos/cilindro-de-mini-pilar-para-soldagem-titanio/)
-- [Lumina Bone na OK Dental](https://www.okdental.com.br/implantodontia/enxertos/enxertos-bovinos)
+A vitrine mostra o preço por unidade e o total do lote da Adapta Prime. Cadastre em `previousTotals` apenas o preço anterior comprovado da própria Adapta para o mesmo lote e condições. Sem esse histórico, a oferta aparece sem preço riscado. Mantenha os links comerciais no site ou no WhatsApp da equipe.
 
 ## Prompts de geração
 
