@@ -213,10 +213,23 @@ test("renders catalog and product detail routes", async () => {
   assert.match(await endodonticProduct.text(), /\/models\/limas-meshy-compatible\.glb/i);
 });
 
-test("renders about and campaign pages without introductory banners", async () => {
+test("renders the about page and lightweight logo before the viewer starts", async () => {
   const about = await (await render("/sobre")).text();
   assert.match(about, /Sobre a Adapta Prime/);
-  assert.doesNotMatch(about, /sobre-hero/);
+  assert.match(about, /<img [^>]*src="\/brand\/adapta-prime-symbol-3d\.webp"/);
+  assert.match(about, /<model-viewer [^>]*loading="eager"/);
+  assert.doesNotMatch(about, /sobre-hero|Preparando logo 3D|adapta-prime-logo-3d-fast/);
+  assert.match(about, /href="\/produtos\/mini-pilar-cm"/);
+  for (const [file, limit] of [
+    ["brand/adapta-prime-symbol-3d.webp", 60_000],
+    ["models/adapta-prime-symbol.glb", 250_000],
+  ]) {
+    const asset = await readFile(new URL("public/" + file, projectRoot));
+    assert.ok(asset.length > 0 && asset.length <= limit, file);
+  }
+});
+
+test("renders campaign pages with the selected offer first", async () => {
   const promo = await (await render("/black-friday")).text();
   assert.match(promo, /data-offer-id="mini-pilar"/);
   for (const id of ["ucla", "mini-pilar", "pilar-solda", "lumina"]) {

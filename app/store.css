@@ -273,20 +273,19 @@ body:has(.store-dialog[open]) {overflow:hidden}
 .store-filters button:hover {border-color:var(--blue)}
 .store-help {margin-top:35px;justify-content:space-between}
 .store-help h2 {font-size:20px;font-weight:620;letter-spacing:-.035em}
-.public-store :is(.catalog-section,.category-products) .catalog-card,.public-store :is(.catalog-empty,.product-technical,.about-purpose,.about-principles__grid article,.about-method article) {
+.public-store :is(.catalog-section,.category-products) .catalog-card,.public-store :is(.catalog-empty,.product-technical) {
   background:#fff;color:var(--navy);border-color:var(--rule);box-shadow:0 6px 20px #17355508;border-radius:16px;
 }
-.public-store .about-brand-orbit {--ice:#f3f5f8;color:var(--ice);border-radius:14px}
 .public-store .catalog-card__content h3 {font-weight:650;font-size:23px;line-height:1.2;letter-spacing:-.035em}
 .public-store .catalog-card__content>div:first-child>p,
 .public-store :is(.catalog-empty div>p:last-child,.product-detail__breadcrumb,.product-detail__notice,
 .product-technical__intro,.product-technical__group p,.product-technical__label span,.product-technical__note,
-.product-compat>span,.product-quote__status,.about-purpose__support,.about-principles__grid p,.about-method p,.about-practice__copy p,.choice-method__steps p) {
+.product-compat>span,.product-quote__status,.choice-method__steps p) {
   color:var(--muted);border-color:var(--rule);font-size:14px;
 }
-.public-store :is(.catalog-card__technical span,.catalog-card__actions .text-link,.catalog-card__content h3 a:hover,.eyebrow,.product-technical__heading p,.product-technical__heading>span,.product-technical__note span,.about-purpose .eyebrow) {color:var(--blue)}
+.public-store :is(.catalog-card__technical span,.catalog-card__actions .text-link,.catalog-card__content h3 a:hover,.eyebrow,.product-technical__heading p,.product-technical__heading>span,.product-technical__note span) {color:var(--blue)}
 .public-store :is(.product-technical__heading,.product-technical__groups,.product-technical__group) {border-color:var(--rule)}
-.public-store :is(.product-quote__status strong,.product-technical__heading h2,.about-purpose__statement,.about-principles__grid h3,.about-method strong) {color:var(--navy);font-weight:650}
+.public-store :is(.product-quote__status strong,.product-technical__heading h2) {color:var(--navy);font-weight:650}
 .public-store :is(.product-technical__pick[aria-pressed=false],.product-compat li,.button-link--secondary) {background:var(--pale);color:#074e89;border-color:#bedbf5}
 .public-store .product-technical__pick[aria-pressed=false] span {color:inherit}
 .public-store :is(.catalog-card__whatsapp,.catalog-empty>a,.button-link--primary,.whatsapp-cta,.store-filters button[aria-pressed=true],.product-technical__pick[aria-pressed=true]) {
@@ -297,8 +296,6 @@ body:has(.store-dialog[open]) {overflow:hidden}
   .public-store .catalog-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
   .public-store .catalog-grid .catalog-card__content {padding:22px;gap:20px}
 }
-.public-store .about-principles__grid article:hover {background:var(--pale)}
-.public-store .about-brand-orbit {background:radial-gradient(ellipse,var(--pale),#fff)}
 .public-store .section--ice>.shell>p:not(.eyebrow) {color:var(--muted)}
 .public-store :is(.catalog-card__whatsapp,.whatsapp-cta,.button-link--primary):hover {background:#055bad}
 .public-store :is(.product-technical__pick,.whatsapp-cta):focus-visible {outline-color:var(--blue)}

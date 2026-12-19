@@ -1,162 +1,135 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+
+const viewerScriptId = "adapta-model-viewer-runtime-4-3-1";
+const modelSrc = "/models/adapta-prime-symbol.glb";
+type Viewer = HTMLElement & {
+  turntableRotation: number;
+  resetTurntableRotation: (yaw: number) => void;
+};
 
 type BrandLogo3DProps = {
   className?: string;
   loading?: "lazy" | "eager";
 };
 
-type ModelProgressEvent = Event & {
-  detail?: { totalProgress?: number };
-};
-
-const viewerScriptId = "adapta-model-viewer-runtime-4-3-1";
-const modelSrc = "/models/adapta-prime-logo-3d-fast.glb";
-
-export function BrandLogo3D({
-  className = "",
-  loading = "lazy",
-}: BrandLogo3DProps) {
-  const frameRef = useRef<HTMLDivElement | null>(null);
-  const viewerRef = useRef<HTMLElement | null>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const [inViewport, setInViewport] = useState(false);
-  const [runtimeReady, setRuntimeReady] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(false);
+export function BrandLogo3D({ className = "", loading = "lazy" }: BrandLogo3DProps) {
+  const viewerRef = useRef<Viewer>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setAutoRotate(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-
-    const preloadObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setShouldLoad(true);
-        preloadObserver.disconnect();
-      },
-      { rootMargin: "280px 0px" },
-    );
-    const visibilityObserver = new IntersectionObserver(
-      ([entry]) => setInViewport(entry.isIntersecting),
-    );
-
-    preloadObserver.observe(frame);
-    visibilityObserver.observe(frame);
-    return () => {
-      preloadObserver.disconnect();
-      visibilityObserver.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!shouldLoad) return;
-    let active = true;
-
-    const markReady = () => {
-      window.customElements.whenDefined("model-viewer").then(() => {
-        if (active) setRuntimeReady(true);
-      });
-    };
-    const markError = () => {
-      if (active) setError(true);
-    };
-
-    if (window.customElements.get("model-viewer")) {
-      markReady();
-      return () => {
-        active = false;
-      };
-    }
-
-    let script = document.getElementById(viewerScriptId) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement("script");
-      script.id = viewerScriptId;
-      script.type = "module";
-      script.src = "/vendor/model-viewer/model-viewer.min.js?v=4.3.1-complete";
-      document.head.appendChild(script);
-    }
-
-    script.addEventListener("load", markReady);
-    script.addEventListener("error", markError);
-
-    return () => {
-      active = false;
-      script?.removeEventListener("load", markReady);
-      script?.removeEventListener("error", markError);
-    };
-  }, [shouldLoad]);
-
-  useEffect(() => {
-    if (!runtimeReady || !shouldLoad) return;
     const viewer = viewerRef.current;
     if (!viewer) return;
 
-    const handleLoad = () => setLoaded(true);
-    const handleError = () => setError(true);
-    const handleProgress = (event: Event) => {
-      const progress = (event as ModelProgressEvent).detail?.totalProgress;
-      if (progress === 1) setLoaded(true);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+
+    let started = false;
+    let frame = 0;
+    let visible = false;
+    let rendered = false;
+    let initialTime: number | undefined;
+    const stage = viewer.parentElement;
+    if (!stage) return;
+    const animate = (time: number) => {
+      initialTime ??= time;
+      const t = Math.min((time - initialTime) / 4800, 1);
+      // A small turn keeps the front of the mark legible throughout.
+      viewer.resetTurntableRotation(-0.56 * Math.sin(Math.PI * t) ** 2);
+      if (t < 1) frame = requestAnimationFrame(animate);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      if (rendered) viewer.resetTurntableRotation(0);
+    };
+    const onRendered = () => {
+      rendered = true;
+      setReady(true);
+      if (visible && !reduced.matches) frame = requestAnimationFrame(animate);
+    };
+    const onError = () => {
+      cancelAnimationFrame(frame);
+      rendered = false;
+      setReady(false);
+    };
+    const start = () => {
+      if (started || !visible || reduced.matches) return;
+      started = true;
+      preload(modelSrc, { as: "fetch", crossOrigin: "anonymous" });
+      if (!customElements.get("model-viewer") && !document.getElementById(viewerScriptId)) {
+        const script = document.createElement("script");
+        script.id = viewerScriptId;
+        script.type = "module";
+        script.src = "/vendor/model-viewer/model-viewer.min.js?v=4.3.1-complete";
+        script.onerror = () => script.remove();
+        document.head.appendChild(script);
+      }
+      viewer.setAttribute("src", modelSrc);
+    };
+    const updateMotion = () => {
+      if (reduced.matches || !visible) stop();
+      else start();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateMotion();
+    });
+    let target = 0;
+    const follow = () => {
+      const delta = target - viewer.turntableRotation;
+      if (Math.abs(delta) < 0.002) {
+        viewer.resetTurntableRotation(target);
+        return;
+      }
+      viewer.resetTurntableRotation(viewer.turntableRotation + 0.18 * delta);
+      frame = requestAnimationFrame(follow);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!rendered || reduced.matches || !visible || event.pointerType !== "mouse") return;
+      cancelAnimationFrame(frame);
+      const rect = stage.getBoundingClientRect();
+      target = event.type === "pointerleave" ? 0 : ((event.clientX - rect.left) / rect.width - 1) * 0.62;
+      frame = requestAnimationFrame(follow);
     };
 
-    viewer.addEventListener("load", handleLoad);
-    viewer.addEventListener("error", handleError);
-    viewer.addEventListener("progress", handleProgress);
-
+    viewer.addEventListener("poster-dismissed", onRendered);
+    viewer.addEventListener("error", onError);
+    stage.addEventListener("pointermove", onPointer);
+    stage.addEventListener("pointerleave", onPointer);
+    reduced.addEventListener("change", updateMotion);
+    observer.observe(stage);
     return () => {
-      viewer.removeEventListener("load", handleLoad);
-      viewer.removeEventListener("error", handleError);
-      viewer.removeEventListener("progress", handleProgress);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      reduced.removeEventListener("change", updateMotion);
+      stage.removeEventListener("pointermove", onPointer);
+      stage.removeEventListener("pointerleave", onPointer);
+      viewer.removeEventListener("poster-dismissed", onRendered);
+      viewer.removeEventListener("error", onError);
     };
-  }, [runtimeReady, shouldLoad]);
+  }, []);
 
   return (
-    <div
-      ref={frameRef}
-      className={`brand-logo-3d${loaded ? " is-loaded" : ""}${error ? " has-error" : ""}${className ? ` ${className}` : ""}`}
-      role="img"
-      aria-label="Logo tridimensional da Adapta Prime em rotação suave"
-    >
+    <div className={`brand-logo-3d${ready ? " is-loaded" : ""} ${className}`} role="img" aria-label="Símbolo da Adapta Prime em 3D">
+      <Image src="/brand/adapta-prime-symbol-3d.webp" width={768} height={768}
+        alt="" preload={loading === "eager"} />
       <model-viewer
         ref={viewerRef}
         aria-hidden="true"
-        src={runtimeReady && shouldLoad ? modelSrc : undefined}
-        alt="Logo 3D da Adapta Prime"
+        alt=""
         loading={loading}
         reveal="auto"
-        auto-rotate={autoRotate && inViewport}
-        auto-rotate-delay="0"
-        rotation-per-second="7deg"
         interaction-prompt="none"
         shadow-intensity="0"
-        exposure="1.08"
+        exposure="1.1"
         environment-image="neutral"
-        camera-orbit="0deg 90deg 155%"
+        camera-orbit="-18deg 82deg 140%"
         field-of-view="30deg"
       />
-
-      {!loaded && !error ? (
-        <span className="brand-logo-3d__loading" role="status">
-          Preparando logo 3D
-        </span>
-      ) : null}
-
-      {error ? (
-        <span className="brand-logo-3d__fallback" aria-hidden="true">
-          ADAPTA PRIME
-        </span>
-      ) : null}
     </div>
   );
 }
