@@ -27,6 +27,28 @@ function loadHelper(relative, env = {}) {
 // Fictional values: they only exercise the code and never reach the site.
 const offer = { priceBRL: 99.9, availability: "in_stock", brand: "Marca de teste", mpn: "ABC-123" };
 
+test("the 2026 catalog covers every spreadsheet row exactly once, without prices", () => {
+  const { optionsByProduct, optionLabel, matchingOptions, searchTerms } = loadHelper("lib/catalog-options.ts");
+  const { getProduct } = loadHelper("lib/products.ts");
+  const ranges = { cm: [5,34], mp: [37,46], he: [48,74], hi: [77,89], sin: [91,98], gm: [100,115], bio: [117,118] };
+  const seen = new Set();
+  for (const [slug, options] of Object.entries(optionsByProduct)) {
+    assert.ok(getProduct(slug), slug);
+    for (const option of options) {
+      const [start, end] = ranges[option.line];
+      assert.ok(option.row >= start && option.row <= end);
+      assert.deepEqual(Object.keys(option).sort(), ["line", "name", "row"]);
+      assert.ok(!seen.has(option.row));
+      seen.add(option.row);
+    }
+  }
+  assert.equal(seen.size, 106);
+  const [gm] = matchingOptions("analogos", "gm", searchTerms("analogo gm"));
+  assert.equal(optionLabel(gm), "Análogo GM — Grand Morse");
+  assert.equal(matchingOptions("titanio", "mp", searchTerms("3.18 mm"))[0].row, 44);
+  assert.equal(matchingOptions("oring", "hi", searchTerms("o-ring")).length, 2);
+});
+
 test("the catalog of items matches the price sheet and has unique ids and URLs", () => {
   const { salesItemSpecs } = loadHelper("lib/sales-items.ts");
   assert.equal(salesItemSpecs.length, 37);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/products";
 import { Product3DButton } from "./Product3DButton";
 
-export function ProductVisual({ product, card = false }: { product: Product; card?: boolean }) {
+export function ProductVisual({ product, card = false, href }: { product: Product; card?: boolean; href?: string }) {
   const photo = (
     <Image
       src={product.catalogImage}
@@ -18,7 +18,7 @@ export function ProductVisual({ product, card = false }: { product: Product; car
   return (
     <div className={card ? "catalog-photo" : "product-detail__visual"} data-model={product.modelVariant}>
       {card ? (
-        <Link href={`/produtos/${product.slug}`} className="catalog-card__visual" aria-label={`Conhecer ${product.name}`}>
+        <Link href={href ?? `/produtos/${product.slug}`} prefetch={false} className="catalog-card__visual" aria-label={`Conhecer ${product.name}`}>
           {photo}
         </Link>
       ) : photo}

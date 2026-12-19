@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { categories } from "@/lib/categories";
+import { lines, matchesSearch, matchingOptions, searchTerms } from "@/lib/catalog-options";
 import { products } from "@/lib/products";
 import { getWhatsAppUrl } from "@/lib/site-config";
 
@@ -13,10 +14,21 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
     : "todos";
   const [active, setActive] = useState(validInitial);
 
-  const filtered = useMemo(
-    () => active === "todos" ? products : products.filter((product) => product.categorySlug === active),
-    [active],
-  );
+  const [query, setQuery] = useState("");
+  const [line, setLine] = useState("");
+  const filtered = useMemo(() => {
+    const terms = searchTerms(query);
+    return products.flatMap(product => {
+      if (active !== "todos" && product.categorySlug !== active) return [];
+      const matches = matchingOptions(product.slug, line, terms);
+      if (matches.length) return [{ product, options: matches }];
+      const measures = product.technicalData?.groups.some(group =>
+        matchesSearch([product.name, group.connection, group.configuration, ...group.heights ?? [], "mm"].join(" "), terms));
+      if (!matchesSearch(product.name, terms) && !measures) return [];
+      const options = matchingOptions(product.slug, line, []);
+      return line && !options.length ? [] : [{ product, options }];
+    });
+  }, [active, line, query]);
   const selectedCategory = categories.find((category) => category.slug === active);
   const selectionOrigin = selectedCategory
     ? `Catálogo de produtos > Categoria ${selectedCategory.name}`
@@ -37,20 +49,40 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
   return (
     <section className="section catalog-section" aria-labelledby="catalog-title">
       <div className="shell">
+        <div className="catalog-tools">
+          <label>
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6" />
+            </svg>
+            <input type="search" aria-label="Buscar no catálogo" placeholder="Buscar produto, conexão ou medida"
+              value={query} onChange={event => setQuery(event.target.value)} />
+          </label>
+          <select aria-label="Filtrar por linha" value={line} onChange={event => setLine(event.target.value)}>
+            <option value="">Todas as linhas</option>
+            {Object.entries(lines).map(([key, label]) =>
+              <option key={key} value={key}>{label}</option>)}
+          </select>
+        </div>
         <div className="store-filters" role="group" aria-label="Filtrar por categoria">
           {[{slug:"todos", name:"Todos"}, ...categories].map(({slug, name}) => (
             <button key={slug} type="button" aria-pressed={active === slug}
               onClick={() => selectCategory(slug)}>{name}</button>
           ))}
         </div>
-        <h2 id="catalog-title" className="sr-only" aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? "produto" : "produtos"} em {selectedCategory?.name ?? "todas as categorias"}
-        </h2>
+        <div className="catalog-results">
+          <h2 id="catalog-title" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "família de produtos" : "famílias de produtos"}
+          </h2>
+          {(active !== "todos" || line || query) && <button type="button" onClick={() => {
+            setLine(""); setQuery(""); selectCategory("todos");
+          }}>Limpar filtros</button>}
+        </div>
         {filtered.length ? (
           <>
             <div className="catalog-grid">
-              {filtered.map((product) => (
-                <ProductCard product={product} origin={selectionOrigin} key={product.slug} />
+              {filtered.map(({product, options}) => (
+                <ProductCard product={product} options={options} origin={selectionOrigin}
+                  key={product.slug + ":" + options.map(o => o.row).join("-")} />
               ))}
             </div>
             <div className="store-help">
@@ -66,8 +98,8 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
           <div className="catalog-empty">
             <div>
               <p className="eyebrow eyebrow--light">Atendimento orientado</p>
-              <h3>Vamos localizar a opção certa com você.</h3>
-              <p>Essa categoria é atendida por consulta. Envie seu interesse e a equipe continua a conversa já com o contexto desta página.</p>
+              <h3>Nenhum produto encontrado.</h3>
+              <p>Experimente outro termo, limpe os filtros ou peça ajuda à equipe.</p>
             </div>
             <Link
               href={whatsappHref}

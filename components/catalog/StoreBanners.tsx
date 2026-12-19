@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { brl, offers, type Offer } from "@/lib/offers";
-import { products } from "@/lib/products";
+import { featuredProducts } from "@/lib/products";
 import { StoreIcon } from "./StoreIcon";
 import "./banners.css";
 
@@ -50,7 +50,7 @@ function BannerArt({ id, first }: { id: string; first: boolean }) {
           loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "low"}
         />
       </picture>
-      {id === "catalogo" && products.map(product => (
+      {id === "catalogo" && featuredProducts.map(product => (
         <Image key={product.slug} data-piece={product.slug} src={product.catalogImage}
           alt="" width={280} height={280} fetchPriority="low" />
       ))}

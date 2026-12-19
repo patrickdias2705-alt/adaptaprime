@@ -76,7 +76,7 @@ export default function SolutionsPage() {
         <div className="shell">
           <Reveal className="solutions-ledger__heading">
             <p className="eyebrow">Áreas de atuação</p>
-            <h2 id="solutions-list-title" className="display-title">Cinco frentes.<br />Uma visão integrada.</h2>
+            <h2 id="solutions-list-title" className="display-title">Linhas de produtos</h2>
           </Reveal>
           <div className="solutions-ledger__list">
             {categories.map((category) => (

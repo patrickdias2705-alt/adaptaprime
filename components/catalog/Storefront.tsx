@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { offers, brl, lotDiscount, type Offer } from "@/lib/offers";
 import { getWhatsAppUrl } from "@/lib/site-config";
-import { products } from "@/lib/products";
+import { featuredProducts } from "@/lib/products";
 import { consentReadyEvent, pushMeasurement } from "@/lib/measurement";
 import { OfferPicture } from "./OfferPicture";
 import { StoreIcon } from "./StoreIcon";
@@ -136,7 +136,7 @@ export function Storefront({ featured }: { featured?: string }) {
       </div>
       <section id="catalogo" className="store-catalog">
         <div className="store-heading"><h2>Catálogo de produtos</h2><Link href="/produtos" prefetch={false}>Ver todos <StoreIcon name="arrow" /></Link></div>
-        <div className="store-products">{products.map(p => <a key={p.slug} href={`/produtos/${p.slug}`}>
+        <div className="store-products">{featuredProducts.map(p => <a key={p.slug} href={`/produtos/${p.slug}`}>
           <Image src={p.catalogImage} alt="" width={84} height={84} />
           <span><small>{p.category}</small>{p.name}</span><StoreIcon name="arrow" />
         </a>)}</div>

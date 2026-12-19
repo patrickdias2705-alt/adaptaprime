@@ -148,9 +148,14 @@ test("renders catalog and product detail routes", async () => {
   assert.doesNotMatch(catalogHtml, /produtos-hero/);
   assert.match(catalogHtml, /data-lead-stage="category"/i);
   assert.match(catalogHtml, /Falar sobre este produto/i);
-  const photos = [...catalogHtml.matchAll(/<img[^>]*src="(\/products\/white\/[^"]+\.webp)"/g)];
-  assert.equal(photos.length, 7);
-  assert.equal(new Set(photos.map(([, src]) => src)).size, 7);
+  checkStorefrontLinks(catalogHtml);
+  assert.match(catalogHtml, /Buscar no catálogo/);
+  assert.match(catalogHtml, /Filtrar por linha/);
+  assert.match(catalogHtml, /Lumina Bone/);
+  assert.match(catalogHtml, /Cicatrizador GM/);
+  const photos = [...catalogHtml.matchAll(/<img[^>]*src="(\/(?:products\/white|ofertas)\/[^"]+\.webp)"/g)];
+  assert.equal(photos.length, 25);
+  assert.equal(new Set(photos.map(([, src]) => src)).size, 25);
   for (const [, src] of photos) {
     const image = await readFile(new URL("public" + src, projectRoot));
     assert.equal(image.toString("ascii", 8, 12), "WEBP");

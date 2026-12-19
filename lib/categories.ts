@@ -70,4 +70,14 @@ export const categories: Category[] = [
     image: "/categories/instrumentais-tecnica.webp",
     accent: "titanium",
   },
+  {
+    name: "Biomateriais",
+    slug: "biomateriais",
+    code: "BIO",
+    description: "Lumina Bone de granulação média e membrana Lumina Coat.",
+    seoTitle: "Biomateriais odontológicos",
+    seoDescription: "Conheça Lumina Bone e Lumina Coat e consulte as apresentações com a Adapta Prime.",
+    image: "/ofertas/lumina.webp",
+    accent: "blue",
+  },
 ];

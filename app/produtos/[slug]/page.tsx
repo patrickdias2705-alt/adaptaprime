@@ -117,7 +117,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ul className="product-detail__assurances">
               <li>Envio para todo o Brasil</li>
               <li>Atendimento técnico pelo WhatsApp</li>
-              {isMiniPilar ? <li>Opções compatíveis com implantes Neodent</li> : null}
+              {isMiniPilar && product.technicalData ? <li>Opções compatíveis com implantes Neodent</li> : null}
             </ul>
             {product.characteristics?.length ? (
               <div className="product-detail__list"><h2>Características disponíveis</h2><ul>{product.characteristics.map((item) => <li key={item}>{item}</li>)}</ul></div>
