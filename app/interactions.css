@@ -1,0 +1,74 @@
+.public-store {
+  --press-ease:cubic-bezier(.22,1,.36,1);
+  --button-response:background-color 140ms,color 140ms,border-color 140ms,
+    box-shadow 150ms,translate 150ms var(--press-ease),scale 150ms var(--press-ease);
+}
+.public-store :is(button,a,summary):focus-visible {outline:3px solid #0673d6;outline-offset:3px}
+.public-store :is(.offer-stage,.catalog-card__visual):focus-visible {outline-offset:-4px}
+.public-store .store-detail fieldset button {min-height:44px}
+.public-store .store-detail fieldset button:hover {border-color:var(--blue)}
+.public-store .store-faq summary:is(:hover,:focus-visible),
+.public-store .store-faq details[open] summary {color:#005fb7}
+.public-store .store-faq summary svg {width:23px;height:23px}
+.public-store .offer-card:focus-within {border-color:#86bce9}
+.public-store :is(.campaign-pricing strong,.store-price) {font-variant-numeric:lining-nums}
+.public-store :is(.offer-content h3,.product-detail__copy h1) {text-wrap:balance}
+
+@media(prefers-reduced-motion:no-preference) {
+  .public-store :is(.campaign-primary,.campaign-prev,.campaign-next,.store-order,.store-contact,
+    .catalog-card__whatsapp,.product-3d-button,.product-3d-close,.store-close,.store-detail fieldset button,
+    .store-filters button,.product-technical__pick,.button-link,.product-model-viewer__controls button) {
+    transition:var(--button-response);
+  }
+  .public-store :is(.campaign-primary,.campaign-prev,.campaign-next,.store-order,.store-contact,
+    .catalog-card__whatsapp,.product-3d-button,.product-3d-close,.store-close,.store-detail fieldset button,
+    .store-filters button,.product-technical__pick,.button-link,.product-model-viewer__controls button):active {
+    translate:0 1px;
+    scale:.976;
+    transform:none;
+    box-shadow:none;
+    transition-duration:80ms;
+  }
+  .public-store :is(.campaign-primary,.campaign-more,.campaign-next,.campaign-prev,.store-heading a,.store-products a) svg,
+  .public-store :is(.store-contact,.store-order,.catalog-card__whatsapp) .store-whatsapp,
+  .public-store .offer-expand {
+    transition:translate 150ms var(--press-ease),scale 150ms var(--press-ease),background-color .14s,color .14s;
+  }
+  .public-store .store-nav nav a,.offer-content h3 button,.store-faq summary,.store-products a {transition:color .14s}
+  .public-store .store-nav nav a::after {transition:transform 160ms var(--press-ease)}
+  .public-store .campaign-choices button::after {transition:background-color .14s,transform .15s var(--press-ease)}
+  .public-store .campaign-choices button:not([aria-current])::after {transform:scaleY(.6)}
+  .public-store .campaign-stage[data-direction] {--travel:16px}
+  .public-store .campaign-stage[data-direction="back"] {--travel:-16px}
+  .public-store .campaign-stage[data-direction] .campaign-slide:not([hidden]) {animation:change-banner 320ms var(--press-ease)}
+  .public-store .store-faq summary svg {transition:transform .18s var(--press-ease)}
+  .public-store :is(.store-faq,.store-sources) details[open] p,
+  .public-store .store-sources[open] :is(p,ul) {animation:reveal-copy 180ms var(--press-ease)}
+  .public-store dialog[open] {animation:show-dialog 240ms var(--press-ease)}
+  .public-store dialog[open]::backdrop {animation:show-backdrop .15s ease-out}
+  .public-store .offer-card {transition:border-color .14s,box-shadow .15s}
+  .public-store .catalog-card__visual>img {transition:transform 250ms var(--press-ease)}
+  .public-store .store-products img {transition:scale 180ms var(--press-ease)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .public-store :is(.campaign-primary,.store-order,.catalog-card__whatsapp,.store-contact,.product-3d-button):hover:not(:active) {
+    translate:0 -2px;
+    box-shadow:0 7px 16px #00539d21,0 2px 5px #0124490b;
+  }
+  .public-store :is(.campaign-next,.campaign-primary,.store-heading a,.store-products a):hover svg:last-child {translate:3px 0}
+  .public-store .campaign-prev:hover svg {translate:-3px 0}
+  .public-store .campaign-more:hover svg {translate:0 3px}
+  .public-store :is(.store-contact,.store-order,.catalog-card__whatsapp):hover .store-whatsapp,
+  .public-store .offer-stage:hover .offer-expand {scale:1.1}
+  .public-store .store-products a:hover img {scale:1.055}
+  .public-store .offer-card:hover {border-color:#bad9f0;box-shadow:0 10px 24px #183c5f10}
+}
+@media(prefers-reduced-motion:reduce) {
+  .public-store :is(.catalog-card,.catalog-card__visual>img,.whatsapp-cta,.product-technical__pick):is(:hover,:active),
+  .public-store .catalog-card:hover .catalog-card__visual>img {transform:none}
+  .public-store .catalog-details:hover svg {translate:none}
+}
+@keyframes change-banner {from {opacity:.35;transform:translateX(var(--travel))}}
+@keyframes reveal-copy {from {opacity:0;transform:translateY(-4px)}}
+@keyframes show-dialog {from {opacity:0;transform:translateY(10px) scale(.987)}}
+@keyframes show-backdrop {from {opacity:0}}

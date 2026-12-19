@@ -2,6 +2,27 @@
 
 Pesquisa e implementação: 28/10/2026. Contêiner fornecido: `GTM-523HQHQ`.
 
+## Vitrine e campanhas de pesquisa
+
+Use a página inicial para pesquisas gerais. Para anúncios de um lote, use o caminho específico no domínio de produção. A página entrega a oferta anunciada em primeiro lugar no HTML, mesmo no celular. A antiga URL `/black-friday` exibe a mesma vitrine, sem prazo de campanha ou alegação de estoque.
+
+| Grupo de anúncios | Caminho da URL final | Condição exibida |
+| --- | --- | --- |
+| Mini Pilar Reto | `/ofertas/mini-pilar` | 15 por R$ 497,80 |
+| UCLA Calcinável | `/ofertas/ucla` | 50 por R$ 445,00 |
+| Pilar para Solda | `/ofertas/pilar-solda` | 50 por R$ 695,00 |
+| Lumina Bone ou Coat | `/ofertas/lumina` | 5 por R$ 519,90 |
+
+Antes de publicar, confirme estoque, condições e frete nacional com a equipe. Atualize o preço total do lote em centavos em `lib/offers.ts` e mantenha os anúncios sincronizados. O preço unitário é arredondado. Se a Adapta tiver praticado um preço anterior comprovável para um lote idêntico, cadastre o total anterior em `previousTotals` durante a promoção e remova-o ao encerrar. O site calcula a redução percentual arredondando para baixo. Os lotes ficam separados da tabela de itens avulsos do Merchant Center.
+
+Use a quantidade no anúncio junto com o preço unitário. Exemplo de descrição para pesquisa de UCLA com parafuso, sujeito à aprovação comercial e à revisão do Google.
+
+> 50 UCLAs com parafuso por R$ 445,00. Frete grátis. Confirme MP ou HE pelo WhatsApp.
+
+Como complemento, teste links para o [catálogo](/produtos) e para páginas de categorias relevantes. A [orientação do Google Ads para dispositivos móveis](https://support.google.com/google-ads/answer/7324514?hl=pt-BR) recomenda aproximar a oferta do anúncio da página de destino. Use o [acompanhamento de cliques](https://support.google.com/google-ads/answer/6331304?hl=pt-BR) como sinal de intenção.
+
+Para testar o efeito de priorizar a oferta, compare `/` com `/ofertas/ucla` em um experimento de pesquisa para UCLA. Divida o tráfego e mantenha texto, público e lances equivalentes. Compare cliques no WhatsApp por visita à página por dispositivo e acompanhe conversas qualificadas e vendas com a equipe. Sem atribuição validada de conversas por variante, só é possível comparar intenção entre as duas páginas. Evite declarar ganho de vendas com base nos cliques.
+
 ## O que está pronto no site
 
 - JSON-LD renderizado no HTML: Organization e WebSite na página inicial; CollectionPage, ItemList e BreadcrumbList nos catálogos; Product nas páginas de produto; AboutPage na página sobre; WebPage nos documentos legais.
@@ -10,7 +31,7 @@ Pesquisa e implementação: 28/10/2026. Contêiner fornecido: `GTM-523HQHQ`.
 - Logo oficial e favicon PNG, canonical, sitemap, metadados de compartilhamento por produto e categoria.
 - FAQ permanece visível para o usuário. O JSON-LD FAQPage foi removido porque o Google descontinuou sua apresentação nos resultados em maio de 2026.
 - Previews da Vercel recebem noindex; CRM recebe noindex e fica fora do sitemap. Robots não é controle de acesso: a autenticação administrativa continua necessária.
-- Fonte principal recebe preload. O vídeo decorativo só carrega ao se aproximar da tela; respeita movimento reduzido, economia de dados e pausa em aba oculta.
+- A fonte principal recebe preload e a imagem do banner tem prioridade alta. Vídeos e visualizadores 3D ficam fora da página inicial.
 - GTM carrega de forma assíncrona após autorização de pelo menos uma categoria opcional. Recusar não impede navegação ou WhatsApp. Personalização de anúncios permanece negada.
 - A escolha dura até 180 dias, em `localStorage` (`adapta:consent:v1`) e no cookie essencial próprio `adapta_consent_v1` (Path=/, SameSite=Lax, Secure em HTTPS). O cookie permite restaurar a escolha quando o armazenamento local estiver bloqueado. A gravação mais recente prevalece; permissões conflitantes com o mesmo horário são negadas. Se o navegador bloquear ambos, a escolha só dura no documento atual. O botão do rodapé permite rever/revogar. Cookies de terceiros anteriores devem ser apagados pelo navegador se necessário.
 - A medição só começa depois que o template de consentimento do contêiner confirma a aplicação das APIs nativas. Sem esse template, o GTM pode carregar após aceitar, mas os eventos de medição da aplicação ficam bloqueados.
@@ -49,13 +70,17 @@ Criar variáveis Data Layer versão 2 com estes nomes/chaves:
 | `analytics_storage` | Filtro `granted` em todos os eventos GA4 |
 | `ad_storage`, `ad_user_data` | Filtros `granted` em conversões Ads e Conversion Linker |
 | `page_location`, `page_path`, `page_title`, `page_referrer` | Contexto sanitizado das páginas |
-| `lead_stage`, `lead_source`, `lead_interest`, `contact_method` | Contexto comercial dos botões |
+| `lead_stage`, `lead_source`, `lead_interest`, `contact_method`, `offer_id` | Contexto comercial dos botões. O ID fica nulo fora das ofertas |
 | `ecommerce.items` | Produto visualizado, sem preço inventado |
 | `metric_name`, `metric_value`, `metric_delta`, `metric_rating`, `metric_id` | Métricas de velocidade |
 
 Não criar variáveis para conteúdo do WhatsApp, nome, telefone, e-mail, texto de campos ou dados de pacientes. Os eventos do código removem query e hash dos URLs enviados; não substituir pelos URLs completos em tags personalizadas. A infraestrutura do Google ainda recebe metadados normais das requisições conforme os serviços autorizados.
 
 ### 3. Google Analytics
+
+Para a vitrine, crie tags de evento GA4 para `view_item_list` e `select_item` com acionadores de mesmo nome, filtro `analytics_storage = granted` e dados de comércio eletrônico vindos da camada de dados. O primeiro registra o lote uma vez por montagem da vitrine quando ao menos 40% do cartão está visível e a medição está autorizada. O segundo registra a abertura dos detalhes. O pedido direto pode ocorrer sem abrir os detalhes.
+
+O identificador da lista é `ofertas-lotes`. Cada item identifica um lote com `price` em reais, `quantity` igual a 1 e `units_per_pack` como quantidade de peças. Em `whatsapp_click`, mapeie também `offer_id` e `lead_source` para distinguir o cartão, os detalhes e a consulta de desconto. No Tag Assistant, teste a página de UCLA em tela pequena e confirme que a seleção não herda os outros itens da lista.
 
 1. Criar tag **Google tag** com o ID GA4 real. Acionador Custom Event `adapta_consent_ready`, com `analytics_storage` igual a `granted`.
 2. Configurar `send_page_view = false`, `allow_google_signals = false`, `allow_ad_personalization_signals = false`. Passar `page_location` sanitizado; não configurar coleta de dados fornecidos pelo usuário.

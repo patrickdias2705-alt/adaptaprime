@@ -16,7 +16,10 @@ export type Product = {
   category: string;
   categorySlug: string;
   description: string;
+  /** Imagem do fabricante para o feed e metadados. */
   image?: string;
+  catalogImage: string;
+  imageNote?: string;
   companionImage?: string;
   visualLabel?: string;
   model3d?: string;
@@ -33,6 +36,7 @@ export const products: Product[] = [
   {
     name: "Mini Pilar CM (Cone Morse)",
     slug: "mini-pilar-cm",
+    catalogImage: "/products/white/mini-pilar-cm.webp",
     compatibility: ["Cone Morse (CM)"],
     category: "Componentes protéticos",
     categorySlug: "componentes-proteticos",
@@ -56,6 +60,7 @@ export const products: Product[] = [
   {
     name: "Mini Pilar HE",
     slug: "mini-pilar-he",
+    catalogImage: "/products/white/mini-pilar-he.webp",
     compatibility: ["Hexágono externo (HE)"],
     category: "Componentes protéticos",
     categorySlug: "componentes-proteticos",
@@ -82,6 +87,7 @@ export const products: Product[] = [
   {
     name: "Mini Pilar Angulado",
     slug: "mini-pilar-angulado",
+    catalogImage: "/products/white/mini-pilar-angulado.webp",
     compatibility: ["CM", "HE", "GM", "Straumann"],
     category: "Componentes protéticos",
     categorySlug: "componentes-proteticos",
@@ -125,12 +131,14 @@ export const products: Product[] = [
   {
     name: "Implantes CM e HE",
     slug: "implantes-cm-he",
+    catalogImage: "/products/white/implantes-cm-he.webp",
+    imageNote: "Imagem ilustrativa",
     compatibility: ["Cone Morse (CM)", "Hexágono externo (HE)"],
     category: "Implantodontia",
     categorySlug: "implantodontia",
     visualLabel: "Singular e Systhex",
     description:
-      "Trabalhamos com implantes Singular e Systhex. Consulte nossa equipe para confirmar os modelos disponíveis nas conexões cone morse (CM) e hexágono externo (HE).",
+      "Implantes Singular e Systhex. Consulte os modelos disponíveis para Cone Morse e hexágono externo.",
     characteristics: ["Marcas: Singular e Systhex", "Conexões CM e HE sob consulta", "Seleção orientada pelo planejamento"],
     applications: ["Planejamento implantodôntico", "Reabilitação sobre implantes"],
     featured: true,
@@ -138,13 +146,14 @@ export const products: Product[] = [
   {
     name: "T-Base CM 11,5° + Parafuso CM",
     slug: "t-base-cm-11-5-parafuso-cm",
+    catalogImage: "/products/white/t-base.webp",
     compatibility: ["Cone Morse (CM) 11,5°"],
     category: "Componentes protéticos",
     categorySlug: "componentes-proteticos",
     image: "/products/featured/t-base-cone-morse-11-5.png",
     companionImage: "/products/featured/parafuso-t-base-cone-morse.png",
     description:
-      "T-Base para conexão cone morse (CM) 11,5° e respectivo parafuso. Consulte a equipe para confirmar plataforma, compatibilidade e disponibilidade.",
+      "T-Base Cone Morse 11,5° com parafuso. Confirme a plataforma e a compatibilidade com a equipe.",
     characteristics: ["Conexão cone morse (CM) 11,5°", "Parafuso para T-Base cone morse", "Compatibilidade sob consulta"],
     applications: ["Planejamento protético", "Reabilitação sobre implantes"],
     featured: true,
@@ -152,23 +161,25 @@ export const products: Product[] = [
   {
     name: "Limas Rotatórias",
     slug: "limas-rotatorias",
+    catalogImage: "/products/white/limas-rotatorias.webp",
     category: "Endodontia",
     categorySlug: "endodontia",
     image: "/products/featured/limas-rotatorias.webp",
     model3d: "/models/limas-meshy-compatible.glb",
     modelVariant: "limas",
     description:
-      "Instrumentação endodôntica para compor uma rotina clínica planejada e organizada.",
+      "Limas para instrumentação endodôntica. Consulte as medidas disponíveis.",
     featured: true,
   },
   {
     name: "Kit Extrator de Parafuso",
     slug: "kit-extrator-de-parafuso",
+    catalogImage: "/products/white/kit-extrator.webp",
     category: "Kits",
     categorySlug: "kits",
     image: "/products/featured/kit-extrator-parafuso.webp",
     description:
-      "Conjunto institucional apresentado para consulta de aplicação e disponibilidade com a equipe.",
+      "Kit para extração de parafusos. Consulte a equipe sobre os componentes e a compatibilidade.",
     featured: true,
   },
 ];

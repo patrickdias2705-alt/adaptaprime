@@ -1,0 +1,53 @@
+# Imagens do catálogo
+
+As sete ilustrações foram recriadas com o ImageGen integrado a partir das referências locais da Adapta Prime. Não substituem desenhos técnicos ou fotografias oficiais dos fabricantes. Os arquivos em `public/products/white` são WebP com transparência, em 1254 × 1254 px. A água é um fundo separado, usado pelo CSS. As imagens de referência do feed comercial continuam em `public/products/featured`.
+
+## Instruções usadas na geração
+
+### mini-pilar-cm.webp
+
+`public/products/featured/mini-pilar-reto.webp`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. One single upright straight mini abutment. Thin hexagonal top with central hole, short conical top and circular flange, long satin tapered conical neck and bottom section with seven screw threads. Keep orientation, shape and exact proportions of the reference.
+
+### mini-pilar-he.webp
+
+`public/products/featured/mini-pilar-he-reto.webp`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. One single upright external-hex mini abutment. Top hexagon has a dark central bore, polished wide flared collar and thin flange. Directly BELOW the flange note the very NARROW cylindrical shaft, then 6 deep threads and smooth tip. Match the reference exactly.
+
+### mini-pilar-angulado.webp
+
+`public/products/featured/mini-pilar-angulado-corrigido.webp`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. One upright ANGLED dental abutment. Vertical slim lower threaded shaft and bevelled asymmetrical wedge attached at the top, with the conical truncated top tilted to the RIGHT. Preserve the exact special angle and silhouette, including the horizontal bottom edge of wedge.
+
+### implantes-cm-he.webp
+
+`public/products/featured/implantes-cm-he.webp`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. TWO distinct titanium dental implant fixtures side by side, exactly as shown, upright and parallel. Machined matte titanium, left one with a cylindrical top and simple coarse thread, right one with a series of relief cuts. Match reference exactly.
+
+### t-base.webp
+
+`public/products/featured/t-base-cone-morse-11-5.png`, `public/products/featured/parafuso-t-base-cone-morse.png`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. Make ONE harmonious group showing BOTH different parts pictured in the two references. Exactly one tapered T-base with conical connecting shaft (first image) on the left and one separate slim screw with a recessed smooth head, slim shaft and tightly spaced threads (second image) on right. Stand upright, bases aligned on same baseline, upright T-base just slightly taller than screw. Match both actual geometries faithfully.
+
+### limas-rotatorias.webp
+
+`public/products/featured/limas-rotatorias.webp`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. The set contains exactly SIX separate rotary endodontic files, all standing upright in a row, evenly spaced like the reference. From left to right: YELLOW, YELLOW, YELLOW, RED, RED, GREEN rubber stoppers. Include each slender silver-blue spiral fluted point complete, bases perfectly aligned. No case.
+
+### kit-extrator.webp
+
+`public/products/featured/kit-extrator-parafuso.webp`
+
+Re-photograph the dental product in the reference for a luxury white e-commerce catalog as a square photorealistic packshot, on a truly TRANSPARENT BACKGROUND, alpha PNG. Isolate the actual product(s) without any of the old background. Strict faithful reconstruction, exact silhouette, proportions, number of pieces, angles, threads, fine grooves and manufacturing details. Keep whole object, centered in frame with a narrow even transparent margin at every edge. Sharp edge to edge focus and smooth clean antialiased silhouette. High key neutral white softbox lighting like premium product photography of precision watches, subtle cool silver highlights, realistic titanium metal with silver and deep graphite reflective bands. Remove colored lighting, neon edges, shadows on floor, floor, reflections on floor, graphics, arrows, grids, words and watermarks. No extra elements, no setting, no typography. One open blue-lidded extraction kit in the identical three-quarter perspective as shown. EXACTLY 12 different small tools on black tray in two rows of six, colored rings gray gray gray orange burgundy blue in back row, gray turquoise black violet yellow red in front row, one small silver hand wrench across the top. Preserve exact arrangement and cobalt blue lid.
+
+### agua.webp
+
+`public/ofertas/banner.webp`
+
+Use only the blue translucent water wave of this reference banner as inspiration. Create a wide landscape 16:9 photorealistic EMPTY high-key studio background plate for a white luxury dental e-commerce product catalog. No products or objects of any kind. A single very delicate clear aqua-blue flowing ribbon of transparent liquid water sweeps from the left edge across the lower third, gracefully curving up along the far right side, like a soft horizontal S, with soft transparent refracted edges and a subtle ripple reflected on the white glossy floor. Keep 75 percent pure bright white negative space with just a whisper of glacial blue. The ribbon is pale sky blue with an occasional thin cobalt edge and luminous highlights. Center should feel very airy and bright with room to later overlay a product. Elegantly minimal, weightless, high key, premium, no splashes, no noise, no droplets, no horizon, NO products, NO podiums, no platform, NO lettering, no logos, NO foreground objects. Only pure white background and a translucent fluid wave edge-to-edge.

@@ -1,6 +1,4 @@
 import { ProductCatalog } from "@/components/sections/ProductCatalog";
-import { FinalCta } from "@/components/sections/FinalCta";
-import { VisualPageHero } from "@/components/ui/VisualPageHero";
 import { StructuredData } from "@/components/ui/StructuredData";
 import { createPageMetadata } from "@/lib/metadata";
 import { products } from "@/lib/products";
@@ -60,18 +58,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       {structuredData ? <StructuredData data={structuredData} /> : null}
-      <VisualPageHero
-        variant="products"
-        desktopSrc="/sections/produtos-hero.webp"
-        mobileSrc="/sections/produtos-hero-mobile.webp"
-        width={1672}
-        height={941}
-        eyebrow="Produtos"
-        title={<>Componentes e soluções para a <span>rotina clínica.</span></>}
-        description="Escolha uma categoria para conhecer as opções e iniciar uma conversa já direcionada com nossa equipe."
-      />
+      <h1 className="shell store-page-title">Catálogo de produtos</h1>
       <ProductCatalog initialCategory={categoria} />
-      <FinalCta />
     </>
   );
 }

@@ -5,12 +5,20 @@ import { LeadClickTracker } from "@/components/analytics/LeadClickTracker";
 import { GoogleMeasurement } from "@/components/analytics/GoogleMeasurement";
 import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { Footer } from "./Footer";
-import { FloatingContact } from "./FloatingContact";
-import { Header } from "./Header";
-import { LightBackgroundWave } from "./LightBackgroundWave";
+import { StoreHeader } from "./StoreHeader";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   if (pathname === "/crm" || pathname.startsWith("/crm/")) return <>{children}</>;
-  return <><a className="skip-link" href="#conteudo-principal">Pular para o conteúdo</a><LightBackgroundWave /><Header /><main id="conteudo-principal">{children}</main><Footer /><FloatingContact /><GoogleMeasurement /><LeadClickTracker /><WebVitalsReporter /></>;
+  return (
+    <div className="public-store">
+      <a className="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+      <StoreHeader />
+      <main id="conteudo-principal">{children}</main>
+      <Footer />
+      <GoogleMeasurement />
+      <LeadClickTracker />
+      <WebVitalsReporter />
+    </div>
+  );
 }

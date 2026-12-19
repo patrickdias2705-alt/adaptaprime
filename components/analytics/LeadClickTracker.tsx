@@ -33,7 +33,8 @@ export function LeadClickTracker() {
       if (destination.protocol !== "https:" || destination.hostname !== "wa.me") return;
       if (fromAds) cta.href = markGoogleOrigin(cta.href);
       const now = Date.now();
-      if (now - (lastClicks.get(cta) ?? 0) < 900) return;
+      const previous = lastClicks.get(cta);
+      if (previous !== undefined && now - previous < 900) return;
       lastClicks.set(cta, now);
 
       const detail: LeadClick = {
@@ -43,7 +44,8 @@ export function LeadClickTracker() {
         lead_interest: cta.dataset.leadInterest ?? "não informado",
       };
 
-      pushMeasurement({ ...detail, page_location: cleanPageUrl(window.location.href), contact_method: "whatsapp" }, "either");
+      pushMeasurement({ ...detail, page_location: cleanPageUrl(window.location.href),
+        offer_id: cta.dataset.offerId ?? null, contact_method: "whatsapp" }, "either");
       window.dispatchEvent(new CustomEvent("adapta:whatsapp-click", { detail }));
     };
 

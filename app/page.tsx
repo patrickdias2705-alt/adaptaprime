@@ -1,24 +1,18 @@
-import { CategoriesSection } from "@/components/sections/CategoriesSection";
-import { FeaturedProducts } from "@/components/sections/FeaturedProducts";
-import { FinalCta } from "@/components/sections/FinalCta";
-import { Hero } from "@/components/sections/Hero";
-import { SeoFaq } from "@/components/sections/SeoFaq";
-import {
-  ClinicsSection,
-  ComponentsSection,
-  EndodonticsSection,
-  LogisticsSection,
-} from "@/components/sections/SpecialtySections";
+import { Storefront } from "@/components/catalog/Storefront";
+import { offers } from "@/lib/offers";
 import { StructuredData } from "@/components/ui/StructuredData";
 import { categories } from "@/lib/categories";
 import { createPageMetadata } from "@/lib/metadata";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
-export const metadata = createPageMetadata(
-  "Distribuidora de Produtos Odontológicos",
-  "Soluções para Implantodontia, Endodontia, componentes protéticos, kits e instrumentais odontológicos, com atendimento técnico em todo o Brasil.",
-  "/",
-);
+export const metadata = {
+  ...createPageMetadata(
+    "Distribuidora de Produtos Odontológicos",
+    "Veja os preços de mini pilares, UCLAs, pilares para solda e Lumina por lote. Frete grátis nas ofertas e atendimento técnico pelo WhatsApp.",
+    "/",
+  ),
+  title: { absolute: "Distribuidora de Produtos Odontológicos | Adapta Prime" },
+};
 
 export default function Home() {
   const structuredData = siteConfig.siteUrl
@@ -68,12 +62,12 @@ export default function Home() {
         {
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "Soluções odontológicas Adapta Prime",
-          itemListElement: categories.map((category, index) => ({
+          name: "Ofertas em destaque",
+          itemListElement: offers.map((offer, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            name: category.name,
-            url: absoluteUrl(`/solucoes/${category.slug}`),
+            name: offer.name,
+            url: absoluteUrl(`/#${offer.id}`),
           })),
         },
       ]
@@ -82,15 +76,7 @@ export default function Home() {
   return (
     <>
       {structuredData ? <StructuredData data={structuredData} /> : null}
-      <Hero />
-      <CategoriesSection />
-      <FeaturedProducts />
-      <EndodonticsSection />
-      <ComponentsSection />
-      <ClinicsSection />
-      <LogisticsSection />
-      <SeoFaq />
-      <FinalCta />
+      <Storefront />
     </>
   );
 }

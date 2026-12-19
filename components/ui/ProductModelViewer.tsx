@@ -6,6 +6,7 @@ type ProductModelViewerProps = {
   src: string;
   name: string;
   variant?: "reto" | "angulado" | "limas";
+  inDialog?: boolean;
 };
 
 type ModelViewerElement = HTMLElement & {
@@ -26,6 +27,7 @@ export function ProductModelViewer({
   src,
   name,
   variant = "reto",
+  inDialog = false,
 }: ProductModelViewerProps) {
   const viewerRef = useRef<ModelViewerElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -39,8 +41,7 @@ export function ProductModelViewer({
   const [fullscreenAvailable, setFullscreenAvailable] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fallbackExpanded, setFallbackExpanded] = useState(false);
-  // Outside fullscreen a vertical swipe must keep scrolling the page on phones.
-  const touchAction = isFullscreen || fallbackExpanded ? "none" : "pan-y";
+  const touchAction = inDialog || isFullscreen || fallbackExpanded ? "none" : "pan-y";
   const [isInteracting, setIsInteracting] = useState(false);
 
   useEffect(() => {
@@ -109,6 +110,7 @@ export function ProductModelViewer({
       });
     };
     const markError = () => {
+      script?.remove();
       if (active) setError(true);
     };
 
@@ -166,6 +168,8 @@ export function ProductModelViewer({
     viewer.addEventListener("error", handleError);
     viewer.addEventListener("progress", handleProgress);
     viewer.addEventListener("pointerdown", handlePointerDown);
+    // Cached models can finish before a React effect runs. Observe load before setting src.
+    viewer.setAttribute("src", src);
     window.addEventListener("pointerup", handlePointerEnd);
     window.addEventListener("pointercancel", handlePointerEnd);
 
@@ -225,8 +229,7 @@ export function ProductModelViewer({
 
       <model-viewer
         ref={viewerRef}
-        src={runtimeReady && shouldLoad ? src : undefined}
-        alt={`Modelo 3D interativo do ${name}`}
+        alt={`Modelo 3D interativo — ${name}`}
         loading="eager"
         reveal="auto"
         camera-controls
@@ -262,16 +265,16 @@ export function ProductModelViewer({
       {error ? (
         <div className="product-model-viewer__error" role="alert">
           <strong>Visualização 3D indisponível</strong>
-          <span>Recarregue a página para explorar o {name}.</span>
+          <span>Recarregue a página para tentar novamente.</span>
         </div>
       ) : null}
 
       <div className={`product-model-viewer__hud${loaded ? " is-visible" : ""}`}>
         <p>
           <span aria-hidden="true">↔</span>
-          {touchOptimized ? "Arraste livremente para girar" : "Arraste para girar"}
+          Arraste para girar
           <i aria-hidden="true" />
-          {touchOptimized ? "Pinça para aproximar" : "Pinça ou scroll para aproximar"}
+          Use a pinça ou o mouse para aproximar
         </p>
         <div className="product-model-viewer__controls" aria-label="Controles do modelo 3D">
           <button type="button" onClick={() => setAutoRotate((current) => !current)} aria-pressed={autoRotate}>

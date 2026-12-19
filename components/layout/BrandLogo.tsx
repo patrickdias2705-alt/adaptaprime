@@ -16,14 +16,14 @@ export function BrandLogo({
       onClick={onNavigate}
     >
       <Image
-        src="/brand/adapta-prime-logo.webp"
-        alt="Adapta Prime"
-        width={700}
-        height={233}
-        sizes="(max-width: 640px) 156px, 190px"
+        src="/brand/adapta-prime-symbol-mobile.png"
+        alt=""
+        width={46}
+        height={46}
         priority={priority}
         unoptimized
       />
+      <span>ADAPTA<b>PRIME</b></span>
     </Link>
   );
 }

@@ -167,7 +167,7 @@
 
 @media (max-width: 900px) {
   .product-detail__grid--split {
-    grid-template-areas: "intro" "details" "visual";
+    grid-template-areas: "intro" "visual" "details";
     grid-template-rows: auto;
     row-gap: 2rem;
   }
@@ -177,7 +177,6 @@
 
 @media (max-width: 620px) {
   .product-detail__breadcrumb { margin-bottom: 1.25rem; }
-  .product-detail__grid--split > .product-detail__visual--3d { min-height: clamp(360px, 100vw, 460px); }
 
   .product-detail__sticky {
     position: fixed;

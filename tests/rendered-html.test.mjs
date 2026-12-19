@@ -57,21 +57,46 @@ async function render(path = "/") {
   });
 }
 
-test("server-renders the institutional home", async () => {
+test("renders all four priced offers before scripts run", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
   assert.match(html, /<html[^>]*lang="pt-BR"/i);
-  assert.match(html, /Distribuidora de Produtos Odontológicos \| Adapta Prime/i);
-  assert.match(html, /Precisão[\s\S]*rotina clínica\./i);
-  assert.match(html, /Catálogo institucional/i);
-  assert.match(html, /site-light-wave/i);
-  assert.match(html, /Showroom técnico interativo/i);
-  assert.match(html, /Limas Rotatórias/i);
-  assert.match(html, /Conexões disponíveis: CM, HE, GM e Straumann/i);
-  assert.match(html, /components-visual__connection--straumann/i);
+  assert.match(html, /<title>Distribuidora de Produtos Odontológicos \| Adapta Prime<\/title>/i);
+  assert.match(html, /Ofertas em destaque/);
+  assert.match(html, /Ofertas da semana/);
+  assert.match(html, /Conferir oferta de UCLA Calcinável/);
+  assert.deepEqual([...html.matchAll(/data-banner="([^"]+)"/g)].map(m => m[1]),
+    ["mini-pilar", "ofertas", "adapta-prime", "catalogo"]);
+  assert.match(html, /Conferir oferta de Mini Pilar Reto/);
+  assert.equal((html.match(/data-piece="/g) ?? []).length, 7);
+  assert.match(html, /aria-label="Próximo banner"/);
+  for (const name of ["mini-pilar", "ofertas", "adapta-prime", "catalogo"]) {
+    for (const suffix of ["", "-mobile"]) {
+      const src = "/banners/" + name + suffix + ".webp";
+      assert.ok(html.includes(src));
+      assert.equal((await render(src)).status, 200);
+    }
+  }
+  assert.doesNotMatch(html, /<clipPath|\/black-friday\/[^"]+\.jpg/i);
+  for (const name of ["mini-pilar", "pilar-solda", "ucla", "lumina"]) {
+    const src = "/ofertas/" + name + ".webp";
+    assert.ok(html.includes('src="' + src + '"'));
+    const asset = await render(src);
+    assert.equal(asset.status, 200);
+    const data = Buffer.from(await asset.arrayBuffer());
+    assert.equal(data.toString("ascii", 8, 12), "WEBP");
+    assert.ok(data.includes("ALPH"));
+  }
+  assert.match(html, /Catálogo de produtos/);
+  assert.match(html, /Limas Rotatórias/);
+  assert.equal((html.match(/data-offer-id="/g) ?? []).length, 4);
+  for (const total of ["497,80", "445,00", "695,00", "519,90"]) {
+    assert.ok(html.includes(encodeURIComponent("R$ " + total + " com frete grátis")));
+  }
+  assert.doesNotMatch(html, /site-light-wave|<video|\.glb\b/);
   assert.match(html, /Dúvidas frequentes/i);
   assert.match(html, /data-whatsapp-cta="true"/i);
   assert.match(html, /data-lead-stage="discovery"/i);
@@ -105,20 +130,28 @@ test("renders catalog and product detail routes", async () => {
   const catalog = await render("/produtos");
   assert.equal(catalog.status, 200);
   const catalogHtml = await catalog.text();
-  assert.match(catalogHtml, /\/sections\/produtos-hero\.webp/i);
-  assert.match(catalogHtml, /\/sections\/produtos-hero-mobile\.webp/i);
-  assert.match(catalogHtml, /Componentes e soluções para/i);
-  assert.match(catalogHtml, /O que você procura\?/i);
-  assert.match(catalogHtml, /catalog-category-grid/i);
+  assert.match(catalogHtml, /Catálogo de produtos/i);
+  assert.match(catalogHtml, /Filtrar por categoria/);
+  assert.doesNotMatch(catalogHtml, /produtos-hero/);
   assert.match(catalogHtml, /data-lead-stage="category"/i);
   assert.match(catalogHtml, /Falar sobre este produto/i);
-  assert.match(catalogHtml, /\/products\/featured\/mini-pilar-reto\.webp/i);
+  const photos = [...catalogHtml.matchAll(/<img[^>]*src="(\/products\/white\/[^"]+\.webp)"/g)];
+  assert.equal(photos.length, 7);
+  assert.equal(new Set(photos.map(([, src]) => src)).size, 7);
+  for (const [, src] of photos) {
+    const image = await readFile(new URL("public" + src, projectRoot));
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
+    assert.ok(image.includes("ALPH"), src);
+  }
+  await access(new URL("public/products/white/agua.webp", projectRoot));
+  assert.equal(catalogHtml.match(/<button[^>]*aria-label="Ver em 3D/g)?.length, 3);
+  assert.doesNotMatch(catalogHtml, /<model-viewer/);
+  assert.match(catalogHtml, /\/products\/white\/mini-pilar-cm\.webp/i);
   assert.match(catalogHtml, /Implantes CM e HE/i);
   assert.match(catalogHtml, /Singular e Systhex/i);
   assert.doesNotMatch(catalogHtml, /\/products\/featured\/implantes-cm-he\.webp/i);
   assert.match(catalogHtml, /T-Base CM 11,5[^<]{0,3}\+ Parafuso CM/i);
-  assert.match(catalogHtml, /\/products\/featured\/t-base-cone-morse-11-5\.png/i);
-  assert.match(catalogHtml, /\/products\/featured\/parafuso-t-base-cone-morse\.png/i);
+  assert.match(catalogHtml, /\/products\/white\/t-base\.webp/i);
   assert.doesNotMatch(catalogHtml, /\/products\/featured\/t-base-cm-11-5\.webp/i);
   assert.doesNotMatch(catalogHtml, /R\$\s*\d/i);
 
@@ -126,7 +159,7 @@ test("renders catalog and product detail routes", async () => {
   assert.equal(product.status, 200);
   const html = await product.text();
   assert.match(html, /Mini Pilar CM/i);
-  assert.match(html, /Modelo 3D interativo do Mini Pilar CM/i);
+  assert.match(html, /Modelo 3D interativo — Mini Pilar CM/i);
   assert.match(html, /\/models\/mini-pilar-reto-fast\.glb/i);
   assert.match(html, /Medidas disponíveis/i);
   assert.match(html, /Cone Morse \(CM\)/i);
@@ -143,7 +176,8 @@ test("renders catalog and product detail routes", async () => {
   const heProduct = await render("/produtos/mini-pilar-he");
   assert.equal(heProduct.status, 200);
   const heHtml = await heProduct.text();
-  assert.match(heHtml, /\/products\/featured\/mini-pilar-he-reto\.webp/i);
+  assert.match(heHtml, /\/products\/white\/mini-pilar-he\.webp/i);
+  assert.doesNotMatch(heHtml, /Ver em 3D/);
   assert.doesNotMatch(heHtml, /\/models\/mini-pilar-reto-fast\.glb/i);
   assert.match(heHtml, /HE Ø 3,3/i);
   assert.match(heHtml, /HE SF Ø 4,1/i);
@@ -158,10 +192,10 @@ test("renders catalog and product detail routes", async () => {
   assert.doesNotMatch(angledHtml, /5,0/);
 
   const tBaseHtml = await (await render("/produtos/t-base-cm-11-5-parafuso-cm")).text();
-  assert.match(tBaseHtml, /\/products\/featured\/t-base-cone-morse-11-5\.png/i);
-  assert.match(tBaseHtml, /\/products\/featured\/parafuso-t-base-cone-morse\.png/i);
+  assert.match(tBaseHtml, /\/products\/white\/t-base\.webp/i);
   const implantsHtml = await (await render("/produtos/implantes-cm-he")).text();
   assert.match(implantsHtml, /Singular e Systhex/i);
+  assert.match(implantsHtml, /Imagem ilustrativa/i);
   assert.doesNotMatch(implantsHtml, /\/products\/featured\/implantes-cm-he\.webp/i);
 
   const missing = await render("/produtos/produto-inexistente");
@@ -179,14 +213,19 @@ test("renders catalog and product detail routes", async () => {
   assert.match(await endodonticProduct.text(), /\/models\/limas-meshy-compatible\.glb/i);
 });
 
-test("renders the editorial about banner with a mobile crop", async () => {
-  const response = await render("/sobre");
-  assert.equal(response.status, 200);
-
-  const html = await response.text();
-  assert.match(html, /\/sections\/sobre-hero\.webp/i);
-  assert.match(html, /\/sections\/sobre-hero-mobile\.webp/i);
-  assert.match(html, /Soluções que transformam/i);
+test("renders about and campaign pages without introductory banners", async () => {
+  const about = await (await render("/sobre")).text();
+  assert.match(about, /Sobre a Adapta Prime/);
+  assert.doesNotMatch(about, /sobre-hero/);
+  const promo = await (await render("/black-friday")).text();
+  assert.match(promo, /data-offer-id="mini-pilar"/);
+  for (const id of ["ucla", "mini-pilar", "pilar-solda", "lumina"]) {
+    const html = await (await render("/ofertas/" + id + "?utm_source=google&utm_medium=cpc")).text();
+    assert.equal(html.match(/data-banner="([^"]+)"/)?.[1], id === "ucla" ? "ofertas" : id);
+    assert.equal(html.match(/data-offer-id="([^"]+)"/)?.[1], id);
+    assert.equal((html.match(/data-offer-id="/g) ?? []).length, 4);
+  }
+  assert.equal((await render("/ofertas/inexistente")).status, 404);
 });
 
 test("renders indexable category landing pages", async () => {
@@ -247,9 +286,17 @@ test("serves complete, indexable legal pages and the official brand favicon", as
 test("does not server-load marketing tags, exposes privacy choices and protects CRM indexing", async () => {
   const html = await (await render()).text();
   assert.match(html, /Preferências de cookies/);
+  assert.match(html, /<dialog[^>]*aria-labelledby="privacy-preferences-title"/);
+  assert.equal((html.match(/role="switch"/g) ?? []).length, 2);
+  assert.match(html, /Fechar sem salvar/);
+  assert.match(html, /Salvar escolhas/);
+  assert.match(html, /manrope-latin-wght-normal\.woff2/);
+  const font = await render("/fonts/manrope-latin-wght-normal.woff2");
+  assert.equal(font.status, 200);
+  assert.equal(Buffer.from(await font.arrayBuffer()).toString("ascii", 0, 4), "wOF2");
   assert.doesNotMatch(html, /<script[^>]+src="https:\/\/www\.googletagmanager\.com/);
   assert.doesNotMatch(html, /<iframe[^>]+src="https:\/\/www\.googletagmanager\.com/);
-  assert.match(html, /preload="none"/);
+  assert.doesNotMatch(html, /<video\b/i);
   assert.doesNotMatch(html, /<source[^>]+src="\/media\/brasil-logistica\.mp4"/);
   const crmResponse = await render("/crm");
   const crmHtml = await crmResponse.text();

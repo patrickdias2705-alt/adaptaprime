@@ -233,6 +233,29 @@ test("no event reaches the dataLayer before native consent readiness or without 
   assert.equal(browser.dataLayer.length, 2);
 });
 
+test("offer displays round the unit price and never infer discounts from missing or lower reference prices", () => {
+  const { offers, brl, lotDiscount } = loadHelper("lib/offers.ts");
+  assert.equal(Array.from(offers, o => brl(o.total / o.quantity)).join("|"), "33,19|8,90|13,90|103,98");
+  const lot = offers[0];
+  for (const invalid of [0, -1, 60000.5, lot.total, lot.total - 1]) {
+    assert.equal(lotDiscount(lot, invalid), null);
+  }
+  assert.equal(lotDiscount(lot, 60000).percent, 17);
+});
+
+test("consented ecommerce clears previous offers before reporting a selection", () => {
+  const browser = { location: { pathname: "/ofertas/ucla" }, dataLayer: [], adaptaMeasurementReady: true,
+    adaptaConsentChoice: { version: 1, analytics: false, advertising: true, updatedAt: Date.now() } };
+  const { pushMeasurement } = loadHelper("lib/measurement.ts", { window: browser });
+  const event = { event: "select_item", ecommerce: { items: [{ item_id: "ucla" }] } };
+  assert.equal(pushMeasurement(event), false);
+  assert.equal(browser.dataLayer.length, 0);
+  browser.adaptaConsentChoice.analytics = true;
+  assert.equal(pushMeasurement(event), true);
+  assert.equal(browser.dataLayer[0].ecommerce, null);
+  assert.equal(browser.dataLayer[1].ecommerce.items[0].item_id, "ucla");
+});
+
 test("container ID is validated and can be disabled", () => {
   assert.equal(loadHelper("lib/measurement.ts").gtmId, "GTM-523HQHQ");
   assert.equal(loadHelper("lib/measurement.ts", {}, { NEXT_PUBLIC_GTM_ID: "" }).gtmId, "");

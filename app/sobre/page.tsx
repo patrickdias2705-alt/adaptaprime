@@ -2,7 +2,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { BrandLogo3D } from "@/components/ui/BrandLogo3D";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { VisualPageHero } from "@/components/ui/VisualPageHero";
 import { createPageMetadata } from "@/lib/metadata";
 import { getWhatsAppUrl } from "@/lib/site-config";
 import { StructuredData } from "@/components/ui/StructuredData";
@@ -44,16 +43,7 @@ export default function AboutPage() {
   return (
     <>
       {schema ? <StructuredData data={schema} /> : null}
-      <VisualPageHero
-        variant="about"
-        desktopSrc="/sections/sobre-hero.webp"
-        mobileSrc="/sections/sobre-hero-mobile.webp"
-        width={1536}
-        height={1024}
-        eyebrow="Sobre nós"
-        title={<>Soluções que transformam a <span>rotina clínica.</span></>}
-        description="Organizamos soluções para profissionais da odontologia conectando aplicação, precisão e atendimento especializado."
-      />
+      <h1 className="shell store-page-title">Sobre a Adapta Prime</h1>
 
       <section className="section section--ice about-page" aria-labelledby="about-manifesto-title">
         <div className="shell about-page__grid">

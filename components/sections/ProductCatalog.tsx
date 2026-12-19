@@ -18,7 +18,6 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
     [active],
   );
   const selectedCategory = categories.find((category) => category.slug === active);
-  const selectedLabel = selectedCategory?.name ?? "Ajuda para escolher";
   const selectionOrigin = selectedCategory
     ? `Catálogo de produtos > Categoria ${selectedCategory.name}`
     : "Catálogo de produtos > Ajuda para escolher";
@@ -38,85 +37,31 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
   return (
     <section className="section catalog-section" aria-labelledby="catalog-title">
       <div className="shell">
-        <div className="catalog-toolbar">
-          <div>
-            <p className="eyebrow eyebrow--light">Primeiro passo</p>
-            <h2 id="catalog-title">O que você procura?</h2>
-            <p>Escolha uma área para organizar os produtos e preparar uma conversa mais objetiva.</p>
-          </div>
-          <p className="catalog-toolbar__note"><span>01</span> Selecione a categoria<br /><span>02</span> Escolha conversar ou explorar</p>
-        </div>
-
-        <div className="catalog-category-grid" role="group" aria-label="Escolher categoria de interesse">
-          <button
-            type="button"
-            className={`catalog-category-card catalog-category-card--guidance${active === "todos" ? " is-active" : ""}`}
-            aria-pressed={active === "todos"}
-            onClick={() => selectCategory("todos")}
-          >
-            <span>Não sabe por onde começar?</span>
-            <strong>Quero ajuda para escolher</strong>
-            <small>A equipe organiza a conversa a partir da sua necessidade.</small>
-            <i aria-hidden="true" />
-          </button>
-
-          {categories.map((category) => (
-            <button
-              key={category.slug}
-              type="button"
-              className={`catalog-category-card${active === category.slug ? " is-active" : ""}`}
-              aria-pressed={active === category.slug}
-              onClick={() => selectCategory(category.slug)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={category.image} alt="" width="1448" height="1086" loading="lazy" decoding="async" />
-              <span className="catalog-category-card__shade" aria-hidden="true" />
-              <span>{category.code}</span>
-              <strong>{category.name}</strong>
-              <i aria-hidden="true" />
-            </button>
+        <div className="store-filters" role="group" aria-label="Filtrar por categoria">
+          {[{slug:"todos", name:"Todos"}, ...categories].map(({slug, name}) => (
+            <button key={slug} type="button" aria-pressed={active === slug}
+              onClick={() => selectCategory(slug)}>{name}</button>
           ))}
         </div>
-
-        <div className="catalog-conversation" aria-live="polite">
-          <div>
-            <p>Interesse selecionado</p>
-            <h3>{selectedLabel}</h3>
-            <span>{selectedCategory?.description ?? "Conte sua necessidade e a equipe ajuda a localizar o caminho mais adequado."}</span>
-          </div>
-          <div className="catalog-conversation__action">
-            <Link
-              href={whatsappHref}
-              target={whatsappExternal ? "_blank" : undefined}
-              rel={whatsappExternal ? "noreferrer" : undefined}
-              data-whatsapp-cta="true"
-              data-lead-stage="category"
-              data-lead-source={selectionOrigin}
-              data-lead-interest={selectedCategory?.name ?? "Orientação inicial"}
-            >
-              {selectedCategory ? `Conhecer ${selectedCategory.name}` : "Receber orientação"}
-              <span aria-hidden="true">↗</span>
-            </Link>
-            <small>A mensagem já leva sua escolha e a origem do contato.</small>
-          </div>
-        </div>
-
-        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {filtered.length} {filtered.length === 1 ? "produto exibido" : "produtos exibidos"}.
-        </p>
-
-        <div className="catalog-results-heading">
-          <p className="eyebrow eyebrow--light">Seleção relacionada</p>
-          <h2>{selectedCategory ? `Produtos de ${selectedCategory.name}` : "Produtos em destaque"}</h2>
-          <span>{filtered.length ? `${filtered.length} ${filtered.length === 1 ? "opção disponível" : "opções disponíveis"}` : "Converse com a equipe para conhecer as opções"}</span>
-        </div>
-
+        <h2 id="catalog-title" className="sr-only" aria-live="polite">
+          {filtered.length} {filtered.length === 1 ? "produto" : "produtos"} em {selectedCategory?.name ?? "todas as categorias"}
+        </h2>
         {filtered.length ? (
-          <div className="catalog-grid">
-            {filtered.map((product) => (
-              <ProductCard product={product} origin={selectionOrigin} key={product.slug} />
-            ))}
-          </div>
+          <>
+            <div className="catalog-grid">
+              {filtered.map((product) => (
+                <ProductCard product={product} origin={selectionOrigin} key={product.slug} />
+              ))}
+            </div>
+            <div className="store-help">
+              <h2>Não encontrou o que procura?</h2>
+              <a className="store-contact" href={whatsappHref} target="_blank" rel="noreferrer"
+                data-whatsapp-cta="true" data-lead-stage="category"
+                data-lead-source={selectionOrigin} data-lead-interest={selectedCategory?.name ?? "Orientação inicial"}>
+                {selectedCategory ? `Consultar outras opções de ${selectedCategory.name}` : "Pedir ajuda pelo WhatsApp"}
+              </a>
+            </div>
+          </>
         ) : (
           <div className="catalog-empty">
             <div>

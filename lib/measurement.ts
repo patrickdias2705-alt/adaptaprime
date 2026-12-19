@@ -89,6 +89,7 @@ export function pushMeasurement(event: LayerItem, category: "analytics" | "adver
   const allowed = category === "either" ? choice.analytics || choice.advertising : choice[category];
   if (!allowed) return false;
   window.dataLayer ??= [];
+  if (event.ecommerce) window.dataLayer.push({ ecommerce: null });
   window.dataLayer.push({ ...event, ...googleConsent(choice) });
   return true;
 }

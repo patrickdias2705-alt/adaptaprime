@@ -1,27 +1,30 @@
 import Image from "next/image";
-import { ProductPhotoPair } from "@/components/catalog/ProductPhotoPair";
-import { ProductModelViewer } from "@/components/ui/ProductModelViewer";
+import Link from "next/link";
 import type { Product } from "@/lib/products";
+import { Product3DButton } from "./Product3DButton";
 
-export function ProductVisual({ product }: { product: Product }) {
+export function ProductVisual({ product, card = false }: { product: Product; card?: boolean }) {
+  const photo = (
+    <Image
+      src={product.catalogImage}
+      alt={card ? "" : product.name}
+      width={1254}
+      height={1254}
+      priority={!card}
+      unoptimized
+    />
+  );
+
   return (
-    <div className={`product-detail__visual${product.model3d ? " product-detail__visual--3d" : ""}`}>
-      {product.model3d ? (
-        <ProductModelViewer
-          src={product.model3d}
-          name={product.name}
-          variant={product.modelVariant}
-        />
-      ) : product.companionImage ? (
-        <ProductPhotoPair product={product} />
-      ) : product.image ? (
-        <Image src={product.image} alt={product.name} fill sizes="(max-width: 900px) 100vw, 50vw" priority unoptimized />
-      ) : (
-        <div className="product-detail__typographic" aria-label={`Apresentação tipográfica de ${product.name}`}>
-          <span>{product.visualLabel ?? product.category}</span>
-          <i aria-hidden="true" />
-          <small>Imagem oficial não disponibilizada</small>
-        </div>
+    <div className={card ? "catalog-photo" : "product-detail__visual"} data-model={product.modelVariant}>
+      {card ? (
+        <Link href={`/produtos/${product.slug}`} className="catalog-card__visual" aria-label={`Conhecer ${product.name}`}>
+          {photo}
+        </Link>
+      ) : photo}
+      {product.imageNote && <small className="product-image-note">{product.imageNote}</small>}
+      {product.model3d && (
+        <Product3DButton name={product.name} src={product.model3d} variant={product.modelVariant} />
       )}
     </div>
   );

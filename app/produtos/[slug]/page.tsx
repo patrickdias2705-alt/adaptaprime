@@ -103,6 +103,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <ul>{product.compatibility.map((item) => <li key={item}>{item}</li>)}</ul>
               </div>
             ) : null}
+          </div>
+
+          <ProductVisual product={product} />
+
+          <div className="product-detail__copy product-detail__details">
             <div className="product-detail__notice">
               <span aria-hidden="true" />
               {isMiniPilar
@@ -114,11 +119,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <li>Atendimento técnico pelo WhatsApp</li>
               {isMiniPilar ? <li>Opções compatíveis com implantes Neodent</li> : null}
             </ul>
-          </div>
-
-          <ProductVisual product={product} />
-
-          <div className="product-detail__copy product-detail__details">
             {product.characteristics?.length ? (
               <div className="product-detail__list"><h2>Características disponíveis</h2><ul>{product.characteristics.map((item) => <li key={item}>{item}</li>)}</ul></div>
             ) : null}
