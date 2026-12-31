@@ -222,7 +222,7 @@ export function ProductModelViewer({
       data-touch-optimized={touchOptimized}
     >
       <div className="product-model-viewer__chrome" aria-hidden="true">
-        <span>Visualização 3D</span>
+        <span>Visualização 3D ilustrativa</span>
         <i />
         <small>{name}</small>
       </div>
@@ -244,7 +244,7 @@ export function ProductModelViewer({
         interaction-prompt-style="basic"
         shadow-intensity="1.15"
         shadow-softness="0.85"
-        exposure="1.05"
+        exposure={src.startsWith("/models/catalog/") ? "0.91" : "1.05"}
         environment-image="neutral"
         camera-orbit={initialCameraOrbit}
         min-camera-orbit="auto 28deg 65%"

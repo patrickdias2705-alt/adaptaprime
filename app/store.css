@@ -60,11 +60,8 @@ html:has(.public-store),body:has(.public-store){background:white}
   background:var(--product-water);
   overflow:hidden;height:clamp(175px,14vw,210px);
 }
-.offer-photo {position:absolute;top:17%;height:76%;width:88%;object-fit:contain;filter:drop-shadow(2px 6px 5px #12356019)}
 .offer-stage::before {content:"";position:absolute;bottom:2%;left:22%;width:56%;height:10%;background:radial-gradient(ellipse,#27445b30,transparent 68%);filter:blur(3px)}
-.offer-card .photo-mini-pilar {transform:rotate(14deg);height:80%;top:13%}
-.offer-card .photo-lumina {height:74%;top:19%}
-.offer-badge,.offer-expand {position:absolute;z-index:1;top:12px}
+.offer-badge,.offer-expand {pointer-events:none;position:absolute;z-index:1;top:12px}
 .offer-badge {left:12px;background:#fff0e9;color:var(--deal);border:1px solid #ffd8c9;border-radius:7px;padding:4px 8px 4px 6px;font-weight:710;line-height:1.25;gap:4px;font-size:12px}
 .offer-badge svg {width:14px;height:14px}
 .offer-expand {display:grid;place-items:center;right:12px;height:31px;width:31px;border-radius:50%;color:#51667a;background:#ffffffda;border:1px solid #e3eaf1}
@@ -116,7 +113,6 @@ body:has(.store-dialog[open]) {overflow:hidden}
 .store-detail {display:grid;grid-template-columns:42% 1fr;position:relative}
 .store-detail>div:last-child {padding:32px}
 .store-detail .offer-stage {height:100%}
-.store-detail .offer-photo {top:15%;height:70%}
 .store-detail .offer-stage::before {display:none}
 .store-detail h2 {font-size:28px}
 .store-detail .free-shipping {margin-top:0}
@@ -203,10 +199,6 @@ body:has(.store-dialog[open]) {overflow:hidden}
   .store-showcase .store-heading a {font-size:11px}
   .public-store .brand-logo {font-size:14px;gap:6px}
   .public-store .brand-logo img {width:32px;height:32px}
-}
-@media(prefers-reduced-motion:no-preference) and (hover:hover) {
-  .offer-stage:hover .offer-photo {scale:1.045}
-  .offer-photo {transition:scale .25s ease}
 }
 
 /* Keep the primary action visible on short laptop screens. */

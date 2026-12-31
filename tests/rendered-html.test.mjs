@@ -162,7 +162,33 @@ test("renders catalog and product detail routes", async () => {
     assert.ok(image.includes("ALPH"), src);
   }
   await access(new URL("public/products/white/agua.webp", projectRoot));
-  assert.equal(catalogHtml.match(/<button[^>]*aria-label="Ver em 3D/g)?.length, 3);
+  assert.equal(catalogHtml.match(/<button[^>]*aria-label="Ver em 3D/g)?.length, 22);
+  assert.equal(catalogHtml.match(/aria-roledescription="carrossel"/g)?.length, 25);
+  assert.equal(catalogHtml.match(/aria-label="Imagem 3 de 3/g)?.length, 25);
+  assert.doesNotMatch(catalogHtml, /<img[^>]+src="\/products\/gallery/);
+  for (const [, src] of photos) {
+    const id = src.split("/").pop().replace(".webp", "");
+    if (id === "lumina") continue;
+    const suffixes = ["kit-extrator", "implantes-cm-he", "limas-rotatorias", "mini-pilar-angulado"].includes(id)
+      ? [""] : ["", "-base"];
+    for (const suffix of suffixes) {
+      const file = await readFile(new URL("public/products/gallery/" + id + suffix + ".webp", projectRoot));
+      assert.equal(file.toString("ascii", 8, 12), "WEBP");
+      assert.ok(file.includes("ALPH"), id);
+    }
+    if (suffixes.length === 2) {
+      const glb = await readFile(new URL("public/models/catalog/" + id + ".glb", projectRoot));
+      assert.equal(glb.toString("ascii", 0, 4), "glTF");
+      assert.equal(glb.readUInt32LE(8), glb.length);
+      assert.ok(glb.length < 750000);
+    }
+  }
+  const munhoes = await (await render("/produtos/munhoes")).text();
+  assert.match(munhoes, /\/models\/catalog\/munhoes\.glb/);
+  assert.match(munhoes, /\/products\/gallery\/munhoes-base\.webp/);
+  const kit = await (await render("/produtos/kit-extrator-de-parafuso")).text();
+  assert.match(kit, /\/products\/gallery\/kit-extrator\.webp/);
+  assert.match(kit, /Detalhe dos componentes/);
   assert.doesNotMatch(catalogHtml, /<model-viewer/);
   assert.match(catalogHtml, /\/products\/white\/mini-pilar-cm\.webp/i);
   assert.match(catalogHtml, /Implantes CM e HE/i);
@@ -195,7 +221,8 @@ test("renders catalog and product detail routes", async () => {
   assert.equal(heProduct.status, 200);
   const heHtml = await heProduct.text();
   assert.match(heHtml, /\/products\/white\/mini-pilar-he\.webp/i);
-  assert.doesNotMatch(heHtml, /Ver em 3D/);
+  assert.match(heHtml, /Ver em 3D/);
+  assert.match(heHtml, /\/models\/catalog\/mini-pilar-he\.glb/);
   assert.doesNotMatch(heHtml, /\/models\/mini-pilar-reto-fast\.glb/i);
   assert.match(heHtml, /HE Ø 3,3/i);
   assert.match(heHtml, /HE SF Ø 4,1/i);

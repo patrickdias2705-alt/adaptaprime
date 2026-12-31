@@ -1,0 +1,174 @@
+.gallery {
+  --space: 34px;
+  --side: 46px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #164e7e;
+  user-select: none;
+}
+.gallery[data-mode="detail"], .gallery[data-mode="large"] {
+  --space: clamp(66px, 10vh, 88px);
+  --side: clamp(48px, 5vw, 76px);
+}
+.gallery .surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: -4px !important;
+}
+.surface[data-dragging] {cursor: grabbing}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translateX(calc(var(--shift, 0%) + var(--drag, 0px)));
+}
+.slide[data-offset="-1"] {--shift: -100%}
+.slide[data-offset="1"] {--shift: 100%}
+.frame {
+  position: absolute;
+  inset: 7% var(--side) var(--space);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  filter: drop-shadow(2px 7px 6px #133f6518);
+}
+.frame img {
+  display: block;
+  position: absolute;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  object-fit: contain;
+}
+.frame[data-zoom] {overflow: hidden; border-radius: 14px}
+.gallery[data-mode="offer"] .frame {top: max(17%, 30px)}
+.gallery[data-mode="large"] .frame {top: 55px}
+.gallery[data-mode="detail"] .frame {top: 56px}
+:global(.catalog-photo:has(.product-3d-button)) .gallery[data-mode="card"] .frame {top: 55px}
+.gallery[data-mode="card"] .frame[data-zoom] {top: 55px}
+.gallery[data-mode="offer"] .frame[data-zoom] {top: 42px}
+.gallery[data-mode="quick"] .frame[data-zoom] {top: 48px}
+@media(min-width: 761px) {
+  .gallery[data-mode="detail"] .frame {top: 72px}
+}
+@media(max-width: 410px) {
+  :global(.catalog-photo:has(.product-3d-button)) .gallery[data-mode="card"] .frame {top: 50px}
+}
+@media(min-width: 761px) and (max-width: 1050px) {
+  .gallery[data-mode="detail"] {--side: 54px}
+}
+.gallery .arrow, .expand, .dialog .close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #cee1ef;
+  color: #135c99;
+  background: #ffffffef;
+  box-shadow: 0 3px 12px #14395f0a;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.gallery .arrow {left: 9px; top: calc(50% - 19px)}
+.gallery .arrow + .arrow {left: auto;right: 9px}
+.gallery:is([data-mode="detail"], [data-mode="large"]) .arrow {width: 44px;height: 44px;top: calc(50% - 22px)}
+.expand {pointer-events: none;top: 14px;left: 14px}
+.dots, .thumbs {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+.dots button {
+  cursor: pointer;
+  width: 26px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.dots button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 8px;
+  background: #86a5c0;
+}
+.dots button[aria-current]::before {width: 22px;background: var(--blue)}
+.thumbs {bottom: 10px;gap: 9px}
+.thumbs button {
+  width: calc(var(--space) - 20px);
+  aspect-ratio: 1;
+  padding: 5px;
+  cursor: pointer;
+  border: 1px solid #c9deef;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.thumbs img {width: 100%; height: 100%;object-fit: contain}
+.thumbs button[aria-current] {border-color: var(--blue);box-shadow: 0 0 0 1px var(--blue)}
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.dialog {
+  position: fixed;
+  width: min(96vw, 1120px);
+  height: min(94dvh, 1100px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border-radius: 20px;
+  border: none;
+  background: var(--product-water);
+  overflow: hidden;
+}
+.dialog::backdrop {background: #08233ec4;backdrop-filter: blur(5px)}
+.dialog .close {top: 10px;right: 10px;width: 44px;height: 44px}
+.dialog .status {
+  left: 18px;
+  top: 20px;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 14px;
+  font-weight: 650;
+}
+:global(body):has(.dialog[open]) {overflow: hidden}
+@media (hover:hover) {
+  .gallery .arrow:hover, .dialog .close:hover {background: var(--blue);color: white;border-color: var(--blue)}
+  .thumbs button:hover {border-color: var(--blue)}
+  .dots button:hover::before {background: var(--blue)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .surface:not([data-dragging]) .slide[data-offset="0"] {transition: transform .26s cubic-bezier(.2,.75,.25,1)}
+  .surface:hover:not([data-dragging]) .frame:not([data-zoom]) {scale: 1.025}
+  .frame {transition: scale .25s ease}
+  .arrow, .close, .thumbs button {transition: var(--button-response)}
+  .dots button::before {transition: width .24s, background .2s}
+  .arrow:active, .thumbs button:active {scale: .94}
+}
+@media(max-width: 760px) {
+  .gallery[data-mode="detail"] {--space: 64px}
+  .gallery[data-mode="quick"] .expand {top: 8px;left: 8px}
+  .gallery[data-mode="detail"] .expand {top: 10px;left: 10px}
+}

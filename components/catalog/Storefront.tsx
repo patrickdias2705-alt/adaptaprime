@@ -7,7 +7,7 @@ import { offers, brl, lotDiscount, type Offer } from "@/lib/offers";
 import { getWhatsAppUrl } from "@/lib/site-config";
 import { featuredProducts } from "@/lib/products";
 import { consentReadyEvent, pushMeasurement } from "@/lib/measurement";
-import { OfferPicture } from "./OfferPicture";
+import { ProductGallery } from "./ProductGallery";
 import { StoreIcon } from "./StoreIcon";
 import { StoreBanners } from "./StoreBanners";
 
@@ -39,7 +39,7 @@ function Order({ offer, option = "", detail = false }: { offer: Offer; option?: 
   </a>;
 }
 
-function QuickView({ offer, onClose }: { offer: Offer; onClose: () => void }) {
+function QuickView({ offer, image, onClose }: { offer: Offer; image: number; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [option, setOption] = useState("");
   useEffect(() => {
@@ -51,7 +51,7 @@ function QuickView({ offer, onClose }: { offer: Offer; onClose: () => void }) {
     onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div className="store-detail">
       <button className="store-close" onClick={onClose} aria-label="Fechar detalhes"><StoreIcon name="close" /></button>
-      <div className="offer-stage"><OfferPicture id={offer.id} /></div>
+      <div className="offer-stage"><ProductGallery name={offer.name} src={`/ofertas/${offer.id}.webp`} mode="quick" initialIndex={image} /></div>
       <div>
         <span className="free-shipping"><StoreIcon name="truck" />Frete grátis</span>
         <h2 id="offer-name">{offer.name}</h2>
@@ -74,7 +74,7 @@ function QuickView({ offer, onClose }: { offer: Offer; onClose: () => void }) {
 }
 
 export function Storefront({ featured }: { featured?: string }) {
-  const [selected, select] = useState<Offer | null>(null);
+  const [selected, select] = useState<{ offer: Offer; image: number } | null>(null);
   const ordered = [...offers].sort((a,b) => Number(b.id === featured) - Number(a.id === featured));
   const grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -99,8 +99,8 @@ export function Storefront({ featured }: { featured?: string }) {
     window.addEventListener(consentReadyEvent, report);
     return () => { observer.disconnect(); window.removeEventListener(consentReadyEvent, report); };
   }, [featured]);
-  function inspect(offer: Offer) {
-    select(offer);
+  function inspect(offer: Offer, image = 0) {
+    select({ offer, image });
     pushMeasurement({ event: "select_item", ecommerce: { currency: "BRL", item_list_id: "ofertas-lotes", items: [itemData(offer)] } });
   }
   return <>
@@ -113,11 +113,11 @@ export function Storefront({ featured }: { featured?: string }) {
         </div>
         <div className="offer-grid" ref={grid}>{ordered.map(offer =>
           <article className="offer-card" key={offer.id} id={offer.id}>
-            <button className="offer-stage" onClick={() => inspect(offer)} aria-label={`Ver detalhes de ${offer.name}`}>
+            <div className="offer-stage">
               <span className="offer-badge"><StoreIcon name="bolt" />Em oferta</span>
               <span className="offer-expand"><StoreIcon name="expand" /></span>
-              <OfferPicture id={offer.id} />
-            </button>
+              <ProductGallery name={offer.name} src={`/ofertas/${offer.id}.webp`} mode="offer" onOpen={image => inspect(offer, image)} />
+            </div>
             <div className="offer-content">
               <h3><button onClick={() => inspect(offer)}>{offer.name}</button></h3>
               <p className="offer-description">{offer.description}</p>
@@ -127,7 +127,7 @@ export function Storefront({ featured }: { featured?: string }) {
             </div>
           </article>)}
         </div>
-        {selected && <QuickView offer={selected} onClose={() => select(null)} />}
+        {selected && <QuickView {...selected} onClose={() => select(null)} />}
       </section>
       <div className="store-benefits">
         <div><StoreIcon name="truck" /><span><b>Entrega em todo o Brasil</b>Frete grátis nos lotes em oferta</span></div>
