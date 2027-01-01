@@ -28,7 +28,7 @@ export default function AboutPage() {
                 Ver catálogo <StoreIcon name="arrow" />
               </Link>
               <a className="store-contact" href={getWhatsAppUrl("Quero ajuda para escolher um produto.")}
-                target="_blank" rel="noreferrer" data-whatsapp-cta="true"
+                rel="noreferrer" data-whatsapp-cta="true"
                 data-lead-source="Sobre nós" data-lead-stage="discovery"
                 data-lead-interest="Orientação sobre o portfólio">
                 <StoreIcon name="whatsapp" /> Falar com a equipe

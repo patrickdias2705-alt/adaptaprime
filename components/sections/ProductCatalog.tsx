@@ -8,7 +8,7 @@ import { lines, matchesSearch, matchingOptions, searchTerms } from "@/lib/catalo
 import { products } from "@/lib/products";
 import { getWhatsAppUrl } from "@/lib/site-config";
 
-export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?: string }) {
+export function ProductCatalog({ initialCategory = "todos", home = false }: { initialCategory?: string; home?: boolean }) {
   const validInitial = categories.some((category) => category.slug === initialCategory)
     ? initialCategory
     : "todos";
@@ -29,6 +29,7 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
       return line && !options.length ? [] : [{ product, options }];
     });
   }, [active, line, query]);
+  const preview = home && !query && !line && active === "todos";
   const selectedCategory = categories.find((category) => category.slug === active);
   const selectionOrigin = selectedCategory
     ? `Catálogo de produtos > Categoria ${selectedCategory.name}`
@@ -40,6 +41,7 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
 
   function selectCategory(slug: string) {
     setActive(slug);
+    if (home) return;
     const url = new URL(window.location.href);
     if (slug === "todos") url.searchParams.delete("categoria");
     else url.searchParams.set("categoria", slug);
@@ -54,10 +56,10 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
             <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6" />
             </svg>
-            <input type="search" aria-label="Buscar no catálogo" placeholder="Buscar produto, conexão ou medida"
+            <input type="search" aria-label="Buscar no catálogo" placeholder={home ? "Buscar produto ou medida" : "Buscar produto, conexão ou medida"}
               value={query} onChange={event => setQuery(event.target.value)} />
           </label>
-          <select aria-label="Filtrar por linha" value={line} onChange={event => setLine(event.target.value)}>
+          <select aria-label="Filtrar por linha" title="Filtrar por linha" value={line} onChange={event => setLine(event.target.value)}>
             <option value="">Todas as linhas</option>
             {Object.entries(lines).map(([key, label]) =>
               <option key={key} value={key}>{label}</option>)}
@@ -71,8 +73,10 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
         </div>
         <div className="catalog-results">
           <h2 id="catalog-title" aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? "família de produtos" : "famílias de produtos"}
+            {preview ? "Em destaque" : filtered.length + (filtered.length === 1 ? " família de produtos" : " famílias de produtos")}
+            {home && line && " · " + lines[line as keyof typeof lines]}
           </h2>
+          {preview && <Link href="/produtos" prefetch={false}>Ver catálogo completo ({filtered.length})</Link>}
           {(active !== "todos" || line || query) && <button type="button" onClick={() => {
             setLine(""); setQuery(""); selectCategory("todos");
           }}>Limpar filtros</button>}
@@ -80,19 +84,19 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
         {filtered.length ? (
           <>
             <div className="catalog-grid">
-              {filtered.map(({product, options}) => (
+              {(preview ? filtered.slice(0, 6) : filtered).map(({product, options}) => (
                 <ProductCard product={product} options={options} origin={selectionOrigin}
                   key={product.slug + ":" + options.map(o => o.row).join("-")} />
               ))}
             </div>
-            <div className="store-help">
+            {home ? <Link className="home-all" href="/produtos" prefetch={false}>Ver todos os produtos</Link> : <div className="store-help">
               <h2>Não encontrou o que procura?</h2>
-              <a className="store-contact" href={whatsappHref} target="_blank" rel="noreferrer"
+              <a className="store-contact" href={whatsappHref} rel="noreferrer"
                 data-whatsapp-cta="true" data-lead-stage="category"
                 data-lead-source={selectionOrigin} data-lead-interest={selectedCategory?.name ?? "Orientação inicial"}>
                 {selectedCategory ? `Consultar outras opções de ${selectedCategory.name}` : "Pedir ajuda pelo WhatsApp"}
               </a>
-            </div>
+            </div>}
           </>
         ) : (
           <div className="catalog-empty">
@@ -101,9 +105,8 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
               <h3>Nenhum produto encontrado.</h3>
               <p>Experimente outro termo, limpe os filtros ou peça ajuda à equipe.</p>
             </div>
-            <Link
+            <a
               href={whatsappHref}
-              target={whatsappExternal ? "_blank" : undefined}
               rel={whatsappExternal ? "noreferrer" : undefined}
               data-whatsapp-cta="true"
               data-lead-stage="category"
@@ -111,7 +114,7 @@ export function ProductCatalog({ initialCategory = "todos" }: { initialCategory?
               data-lead-interest={selectedCategory?.name}
             >
               Consultar esta categoria <span aria-hidden="true">↗</span>
-            </Link>
+            </a>
           </div>
         )}
       </div>

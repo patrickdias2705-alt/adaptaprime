@@ -7,6 +7,7 @@ import { StructuredData } from "@/components/ui/StructuredData";
 import { createPageMetadata } from "@/lib/metadata";
 import { getProduct } from "@/lib/products";
 import { getSalesItem, salesItemPath, salesItems } from "@/lib/sales-items";
+import { AddToCart } from "@/components/catalog/Cart";
 import { getWhatsAppUrl, siteConfig } from "@/lib/site-config";
 import { salesItemEntity } from "@/lib/structured-data";
 
@@ -64,14 +65,14 @@ export default async function SalesItemPage({ params }: ItemPageProps) {
               Confirme indicação, conexão e compatibilidade com nossa equipe antes de fechar o pedido.
             </div>
             <div className="product-detail__actions">
-              <ButtonLink
-                href={getWhatsAppUrl(inStock ? `quero fazer um pedido de ${item.title}` : `quero saber quando volta o estoque de ${item.title}`)}
+              {inStock ? <AddToCart product={`sku/${item.id}`} origin="Página de item" /> : <ButtonLink
+                href={getWhatsAppUrl(`quero saber quando volta o estoque de ${item.title}`)}
                 leadSource={`Página de produto > ${product.name}`}
                 leadStage="product"
                 leadInterest={product.name}
               >
-                {inStock ? "Pedir pelo WhatsApp" : "Avisar pelo WhatsApp"}
-              </ButtonLink>
+                Avisar pelo WhatsApp
+              </ButtonLink>}
               <ButtonLink href={`/produtos/${product.slug}`} variant="secondary">Ver todas as medidas</ButtonLink>
             </div>
           </div>

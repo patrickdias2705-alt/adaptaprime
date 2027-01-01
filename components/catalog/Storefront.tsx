@@ -9,6 +9,9 @@ import { featuredProducts } from "@/lib/products";
 import { consentReadyEvent, pushMeasurement } from "@/lib/measurement";
 import { ProductGallery } from "./ProductGallery";
 import { StoreIcon } from "./StoreIcon";
+import { AddToCart } from "./Cart";
+import { ProductFilm } from "./ProductFilm";
+import { ProductCatalog } from "@/components/sections/ProductCatalog";
 import { StoreBanners } from "./StoreBanners";
 
 function itemData(offer: Offer) {
@@ -27,16 +30,6 @@ function Price({ offer }: { offer: Offer }) {
     <p className="store-price"><span>R$</span> {whole}<sup>,{cents}</sup> <small>/ un.</small></p>
     <p className="store-lot">{offer.quantity} unidades por <b>R$ {brl(offer.total)}</b></p>
   </div>;
-}
-
-function Order({ offer, option = "", detail = false }: { offer: Offer; option?: string; detail?: boolean }) {
-  const request = `quero a oferta de ${offer.name}${option ? " (" + option + ")" : ""}, ${offer.quantity} unidades por R$ ${brl(offer.total)} com frete grátis. Pode confirmar a disponibilidade?`;
-  return <a className="store-order" href={getWhatsAppUrl(request)} target="_blank" rel="noreferrer"
-    data-whatsapp-cta="true" data-lead-stage="product" data-lead-interest={offer.name}
-    data-lead-source={detail ? "Vitrine > Detalhes" : "Vitrine > Oferta"} data-offer-id={offer.id}
-    aria-label={`Pedir ${offer.name} pelo WhatsApp`}>
-    <StoreIcon name="whatsapp" />Pedir pelo WhatsApp
-  </a>;
 }
 
 function QuickView({ offer, image, onClose }: { offer: Offer; image: number; onClose: () => void }) {
@@ -61,8 +54,8 @@ function QuickView({ offer, image, onClose }: { offer: Offer; image: number; onC
           {offer.options.map(opt => <button key={opt} aria-pressed={option === opt} onClick={() => setOption(opt === option ? "" : opt)}>{opt}</button>)}
         </fieldset>
         <Price offer={offer} />
-        <Order offer={offer} option={option} detail />
-        <a className="store-volume" target="_blank" rel="noreferrer"
+        <AddToCart product={"offer/" + offer.id} variant={option} onAdded={onClose} origin="Vitrine > Detalhes" />
+        <a className="store-volume" rel="noreferrer"
           data-whatsapp-cta="true" data-lead-stage="product" data-lead-interest={offer.name}
           data-lead-source="Vitrine > Desconto por volume" data-offer-id={offer.id}
           href={getWhatsAppUrl(`quero mais de ${offer.quantity} unidades de ${offer.name}${option ? " (" + option + ")" : ""}. Há desconto para esse volume?`)}>
@@ -73,7 +66,7 @@ function QuickView({ offer, image, onClose }: { offer: Offer; image: number; onC
   </dialog>;
 }
 
-export function Storefront({ featured }: { featured?: string }) {
+export function Storefront({ featured, campaign = false }: { featured?: string; campaign?: boolean }) {
   const [selected, select] = useState<{ offer: Offer; image: number } | null>(null);
   const ordered = [...offers].sort((a,b) => Number(b.id === featured) - Number(a.id === featured));
   const grid = useRef<HTMLDivElement>(null);
@@ -104,7 +97,15 @@ export function Storefront({ featured }: { featured?: string }) {
     pushMeasurement({ event: "select_item", ecommerce: { currency: "BRL", item_list_id: "ofertas-lotes", items: [itemData(offer)] } });
   }
   return <>
-    <StoreBanners key={featured} featured={featured} onOpen={inspect} />
+    {campaign ? <StoreBanners key={featured} featured={featured} onOpen={inspect} /> : <>
+      <ProductFilm />
+      <div id="catalogo" className="home-catalog">
+        <div className="store-wrap store-heading" id="produtos">
+          <h1>Produtos</h1><a href="#ofertas">Ver ofertas <StoreIcon name="arrow" /></a>
+        </div>
+        <ProductCatalog home />
+      </div>
+    </>}
     <div className="store-wrap">
       <section id="ofertas" className="store-showcase" aria-labelledby="offers-heading">
         <div className="store-heading">
@@ -123,7 +124,7 @@ export function Storefront({ featured }: { featured?: string }) {
               <p className="offer-description">{offer.description}</p>
               <Price offer={offer} />
               <span className="free-shipping"><StoreIcon name="truck" />Frete grátis</span>
-              <Order offer={offer} />
+              <AddToCart product={"offer/" + offer.id} origin="Vitrine > Oferta" />
             </div>
           </article>)}
         </div>
@@ -134,17 +135,17 @@ export function Storefront({ featured }: { featured?: string }) {
         <div><StoreIcon name="headset" /><span><b>Atendimento técnico</b>Ajuda com conexões e medidas</span></div>
         <div><StoreIcon name="box" /><span><b>Pedidos pelo WhatsApp</b>Confirme estoque e prazo com a equipe</span></div>
       </div>
-      <section id="catalogo" className="store-catalog">
+      {campaign && <section id="catalogo" className="store-catalog">
         <div className="store-heading"><h2>Catálogo de produtos</h2><Link href="/produtos" prefetch={false}>Ver todos <StoreIcon name="arrow" /></Link></div>
         <div className="store-products">{featuredProducts.map(p => <a key={p.slug} href={`/produtos/${p.slug}`}>
           <Image src={p.catalogImage} alt="" width={84} height={84} />
           <span><small>{p.category}</small>{p.name}</span><StoreIcon name="arrow" />
         </a>)}</div>
-      </section>
+      </section>}
       <section id="duvidas" className="store-faq">
         <h2>Dúvidas frequentes</h2>
         <div>{[
-          ["Como faço meu pedido?", "Escolha o lote e toque em Pedir pelo WhatsApp. A mensagem já inclui produto, quantidade e total. A equipe confirma estoque, prazo e pagamento antes de fechar o pedido."],
+          ["Como faço meu pedido?", "Toque em Adicionar ao carrinho e ajuste a quantidade de unidades ou lotes. Em Finalizar compra no WhatsApp, confira a mensagem e envie para a equipe confirmar os preços, o estoque e a entrega."],
           ["Como funciona o preço por unidade?", "O valor unitário vale para a quantidade indicada em cada lote e é arredondado para centavos. O total do lote é o valor do pedido. Para outras quantidades, solicite uma cotação."],
           ["Quais pedidos têm frete grátis?", "O frete é grátis para os quatro lotes em destaque em todo o Brasil. Informe seu CEP no atendimento para consultar o prazo de entrega."],
           ["Como confirmar a conexão e as medidas?", "Abra a foto do produto para selecionar uma opção. Se tiver dúvidas, informe a marca, a conexão e a plataforma do implante à equipe antes de fazer o pedido."],

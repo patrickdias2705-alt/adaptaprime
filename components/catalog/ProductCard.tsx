@@ -6,7 +6,7 @@ import { optionLabel, optionsByProduct, type CatalogOption } from "@/lib/catalog
 import { ProductVisual } from "./ProductVisual";
 import { StoreIcon } from "./StoreIcon";
 import type { Product } from "@/lib/products";
-import { getWhatsAppUrl } from "@/lib/site-config";
+import { AddToCart } from "./Cart";
 
 type ProductCardProps = {
   product: Product;
@@ -19,8 +19,6 @@ export function ProductCard({ product, origin, options = optionsByProduct[produc
   const choice = options.length === 1 ? options[0] : options.find(option => String(option.row) === row);
   const interest = choice ? optionLabel(choice) : product.name;
   const href = `/produtos/${product.slug}${choice ? "#opcao-" + choice.row : ""}`;
-  const whatsappHref = getWhatsAppUrl(`quero um orçamento de ${interest}`);
-  const external = whatsappHref.startsWith("http");
 
   return (
     <article className="catalog-card">
@@ -41,19 +39,7 @@ export function ProductCard({ product, origin, options = optionsByProduct[produc
           <Link href={href} prefetch={false} className="catalog-details">
             Ver detalhes <StoreIcon name="arrow" />
           </Link>
-          <Link
-            href={whatsappHref}
-            className="catalog-card__whatsapp"
-            aria-label={`Falar sobre este produto no WhatsApp — ${product.name}`}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noreferrer" : undefined}
-            data-whatsapp-cta="true"
-            data-lead-stage="product"
-            data-lead-source={`${origin} > ${product.name}`}
-            data-lead-interest={interest}
-          >
-            <StoreIcon name="whatsapp" /> Cotar agora
-          </Link>
+          <AddToCart product={product.slug} variant={choice ? String(choice.row) : ""} origin={origin} />
         </div>
       </div>
     </article>

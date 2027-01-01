@@ -8,7 +8,7 @@ import { absoluteUrl, siteConfig } from "@/lib/site-config";
 export const metadata = {
   ...createPageMetadata(
     "Distribuidora de Produtos Odontológicos",
-    "Veja os preços de mini pilares, UCLAs, pilares para solda e Lumina por lote. Frete grátis nas ofertas e atendimento técnico pelo WhatsApp.",
+    "Explore os produtos odontológicos da Adapta Prime, escolha medidas e finalize seu pedido no WhatsApp. Frete grátis nos lotes em oferta.",
     "/",
   ),
   title: { absolute: "Distribuidora de Produtos Odontológicos | Adapta Prime" },

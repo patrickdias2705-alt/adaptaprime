@@ -39,16 +39,15 @@ export function Footer() {
 
         <div className="footer-column">
           <p className="footer-label">Atendimento</p>
-          <Link
+          <a
             href={footerWhatsappHref}
-            target={footerWhatsappExternal ? "_blank" : undefined}
             rel={footerWhatsappExternal ? "noreferrer" : undefined}
             data-whatsapp-cta="true"
             data-lead-stage="discovery"
             data-lead-source={footerOrigin}
           >
             Atendimento comercial
-          </Link>
+          </a>
           {siteConfig.email ? <a href={`mailto:${siteConfig.email}`}>E-mail</a> : null}
           {siteConfig.instagram ? <a href={siteConfig.instagram} target="_blank" rel="noreferrer">Instagram</a> : null}
         </div>

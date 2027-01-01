@@ -79,21 +79,21 @@ test("renders all four priced offers before scripts run", async () => {
   assert.match(html, /<html[^>]*lang="pt-BR"/i);
   assert.match(html, /<title>Distribuidora de Produtos Odontológicos \| Adapta Prime<\/title>/i);
   assert.match(html, /Ofertas em destaque/);
-  assert.match(html, /Ofertas da semana/);
-  assert.match(html, /Conferir oferta de UCLA Calcinável/);
-  assert.deepEqual([...html.matchAll(/data-banner="([^"]+)"/g)].map(m => m[1]),
-    ["mini-pilar", "ofertas", "adapta-prime", "catalogo"]);
-  assert.match(html, /Conferir oferta de Mini Pilar Reto/);
-  assert.equal((html.match(/data-piece="/g) ?? []).length, 7);
-  assert.match(html, /aria-label="Próximo banner"/);
-  for (const name of ["mini-pilar", "ofertas", "adapta-prime", "catalogo"]) {
-    for (const suffix of ["", "-mobile"]) {
-      const src = "/banners/" + name + suffix + ".webp";
-      assert.ok(html.includes(src));
-      assert.equal((await render(src)).status, 200);
-    }
+  assert.ok(html.indexOf('id="produtos"') > 0 && html.indexOf('id="produtos"') < html.indexOf('id="ofertas"'));
+  assert.match(html, /<video[^>]*playsInline/i);
+  assert.match(html, /<source[^>]+vitrine-mobile\.mp4[^>]+media="\(max-width: 700px\)"/);
+  assert.ok(html.indexOf("vitrine-mobile.mp4") < html.indexOf("vitrine.mp4"));
+  for (const name of ["vitrine-mobile", "vitrine"]) {
+    const source = "/media/" + name + ".mp4";
+    assert.ok(html.includes(source));
+    const file = await readFile(new URL("public" + source, projectRoot));
+    assert.equal(file.toString("ascii", 4, 8), "ftyp");
+    assert.ok(file.indexOf("moov") > 0 && file.indexOf("moov") < file.indexOf("mdat"));
+    const poster = await readFile(new URL(`public/media/${name}.webp`, projectRoot));
+    assert.equal(poster.toString("ascii", 8, 12), "WEBP");
   }
-  assert.doesNotMatch(html, /<clipPath|\/black-friday\/[^"]+\.jpg/i);
+  assert.equal(html.match(/aria-label="Adicionar ao carrinho — /g)?.length, 10);
+  assert.doesNotMatch(html, /Pedir pelo WhatsApp/i);
   for (const name of ["mini-pilar", "pilar-solda", "ucla", "lumina"]) {
     const src = "/ofertas/" + name + ".webp";
     assert.ok(html.includes('src="' + src + '"'));
@@ -103,13 +103,13 @@ test("renders all four priced offers before scripts run", async () => {
     assert.equal(data.toString("ascii", 8, 12), "WEBP");
     assert.ok(data.includes("ALPH"));
   }
-  assert.match(html, /Catálogo de produtos/);
+  assert.match(html, /Ver catálogo completo/);
   assert.match(html, /Limas Rotatórias/);
   assert.equal((html.match(/data-offer-id="/g) ?? []).length, 4);
   for (const total of ["497,80", "445,00", "695,00", "519,90"]) {
-    assert.ok(html.includes(encodeURIComponent("R$ " + total + " com frete grátis")));
+    assert.ok(html.includes(total));
   }
-  assert.doesNotMatch(html, /site-light-wave|<video|\.glb\b/);
+  assert.doesNotMatch(html, /site-light-wave|<model-viewer/);
   assert.match(html, /Dúvidas frequentes/i);
   assert.match(html, /data-whatsapp-cta="true"/i);
   assert.match(html, /data-lead-stage="discovery"/i);
@@ -118,7 +118,8 @@ test("renders all four priced offers before scripts run", async () => {
   assert.match(html, /src="\/brand\/adapta-prime-symbol-mobile\.png"/i);
   assert.doesNotMatch(html, /_next\/image[^\"]*adapta-prime-symbol-mobile/i);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
-  assert.doesNotMatch(html, />\s*(Comprar|Checkout|Carrinho)\s*</i);
+  assert.match(html, /Abrir carrinho/);
+  for (const [link] of html.matchAll(/<a[^>]*href="https:\/\/wa\.me\/[^>]*>/g)) assert.doesNotMatch(link, /target="_blank"/);
 });
 
 test("redirects the legacy contact route straight to WhatsApp", async () => {
@@ -147,7 +148,7 @@ test("renders catalog and product detail routes", async () => {
   assert.match(catalogHtml, /Filtrar por categoria/);
   assert.doesNotMatch(catalogHtml, /produtos-hero/);
   assert.match(catalogHtml, /data-lead-stage="category"/i);
-  assert.match(catalogHtml, /Falar sobre este produto/i);
+  assert.equal(catalogHtml.match(/aria-label="Adicionar ao carrinho — /g)?.length, 25);
   checkStorefrontLinks(catalogHtml);
   assert.match(catalogHtml, /Buscar no catálogo/);
   assert.match(catalogHtml, /Filtrar por linha/);
@@ -208,14 +209,14 @@ test("renders catalog and product detail routes", async () => {
   assert.match(html, /Medidas disponíveis/i);
   assert.match(html, /Cone Morse \(CM\)/i);
   assert.match(html, /0,8[\s\S]{0,80}1,5[\s\S]{0,80}2,5[\s\S]{0,80}3,5[\s\S]{0,80}4,5[\s\S]{0,80}5,5/i);
-  assert.match(html, /Cotar no WhatsApp/i);
+  assert.match(html, /Adicionar ao carrinho/i);
   assert.match(html, /Compatível com/i);
   assert.match(html, /aria-pressed="false"/i, "medidas são botões de escolha");
-  assert.doesNotMatch(html, /R\$|Adicionar ao carrinho|Comprar agora/i);
+  assert.doesNotMatch(html, /R\$|Cotar no WhatsApp|Comprar agora/i);
   assert.match(html, /Envio para todo o Brasil/i);
   assert.match(html, /compatíveis com implantes Neodent/i);
   assert.ok(html.indexOf("<h1") < html.indexOf("product-detail__visual"), "nome do produto vem antes do 3D");
-  assert.match(html, /product-detail__sticky[\s\S]{0,1500}data-whatsapp-cta="true"/i);
+  assert.match(html, /product-detail__sticky[\s\S]{0,1500}Adicionar ao carrinho/i);
 
   const heProduct = await render("/produtos/mini-pilar-he");
   assert.equal(heProduct.status, 200);
@@ -277,6 +278,21 @@ test("renders the about page and lightweight logo before the viewer starts", asy
 test("renders campaign pages with the selected offer first", async () => {
   const promo = await (await render("/black-friday")).text();
   checkStorefrontLinks(promo);
+  assert.match(promo, /Ofertas da semana/);
+  assert.match(promo, /Conferir oferta de UCLA Calcinável/);
+  assert.match(promo, /Conferir oferta de Mini Pilar Reto/);
+  assert.deepEqual([...promo.matchAll(/data-banner="([^"]+)"/g)].map(m => m[1]),
+    ["mini-pilar", "ofertas", "adapta-prime", "catalogo"]);
+  assert.equal((promo.match(/data-piece="/g) ?? []).length, 7);
+  assert.match(promo, /aria-label="Próximo banner"/);
+  for (const name of ["mini-pilar", "ofertas", "adapta-prime", "catalogo"]) {
+    for (const suffix of ["", "-mobile"]) {
+      const src = "/banners/" + name + suffix + ".webp";
+      assert.ok(promo.includes(src));
+      assert.equal((await render(src)).status, 200);
+    }
+  }
+  assert.doesNotMatch(promo, /<clipPath|\/black-friday\/[^"]+\.jpg/i);
   assert.match(promo, /data-offer-id="mini-pilar"/);
   for (const id of ["ucla", "mini-pilar", "pilar-solda", "lumina"]) {
     const html = await (await render("/ofertas/" + id + "?utm_source=google&utm_medium=cpc")).text();
@@ -356,7 +372,7 @@ test("does not server-load marketing tags, exposes privacy choices and protects 
   assert.equal(Buffer.from(await font.arrayBuffer()).toString("ascii", 0, 4), "wOF2");
   assert.doesNotMatch(html, /<script[^>]+src="https:\/\/www\.googletagmanager\.com/);
   assert.doesNotMatch(html, /<iframe[^>]+src="https:\/\/www\.googletagmanager\.com/);
-  assert.doesNotMatch(html, /<video\b/i);
+  assert.doesNotMatch(html, /<(video|source)[^>]+src="https?:/i);
   assert.doesNotMatch(html, /<source[^>]+src="\/media\/brasil-logistica\.mp4"/);
   const crmResponse = await render("/crm");
   const crmHtml = await crmResponse.text();

@@ -154,3 +154,39 @@ test("the quote names the measure the dentist picked, so sales can answer withou
   const straumann = angled.technicalData.groups.find(group => !group.heights);
   assert.equal(quoteInterest(angled, straumann), "Mini Pilar Angulado (Straumann)");
 });
+
+
+test("cart groups identical variants and keeps pack prices separate from quotes", () => {
+  const { cartSummary, addLine, readCart, cartProducts } = loadHelper("lib/cart.ts");
+  const pack = { product: "offer/mini-pilar", variant: "HE", quantity: 1 };
+  const option = cartProducts.get("mini-pilar-cm").options.find(o => o.label.includes("altura 2,5 mm"));
+  const unit = { product: "mini-pilar-cm", variant: option.id, quantity: 3 };
+  let lines = addLine([pack], pack);
+  assert.equal(lines.length, 1);
+  lines = addLine(lines, { ...pack, variant: "CM 11,5°" });
+  lines = addLine(lines, unit);
+  const restored = readCart(JSON.stringify(lines));
+  assert.equal(restored.length, 3);
+  const order = cartSummary(restored);
+  assert.equal(order.subtotal, 149340);
+  assert.equal(order.count, 6);
+  assert.ok(order.hasQuote);
+  const url = new URL(order.href);
+  assert.equal(url.pathname, "/553175255290");
+  const message = url.searchParams.get("text");
+  assert.match(message, /2 lotes de 15 un. \(30 un.\).*HE.*995,60/);
+  assert.match(message, /3 un.*altura 2,5 mm.*sob consulta/);
+  assert.match(message, /Subtotal dos itens com preço R\$ 1493,40/);
+  assert.doesNotMatch(decodeURIComponent(cartSummary([unit]).href), /R\$/);
+});
+
+test("cart ignores stale products, unknown options, altered prices and malformed quantities", () => {
+  const { cartSummary, readCart } = loadHelper("lib/cart.ts");
+  const row = { product: "offer/ucla", variant: "HE", quantity: 3, price: 2 };
+  const data = [row, { ...row, product: "old" }, { ...row, variant: "old" }, null,
+    ...[0, -2, 1.5, "30", null, 1e20].map(quantity => ({ ...row, quantity }))];
+  const lines = readCart(JSON.stringify(data));
+  assert.equal(lines.length, 1);
+  assert.equal(cartSummary(lines).subtotal, 133500);
+  assert.equal(readCart("broken").length, 0);
+});

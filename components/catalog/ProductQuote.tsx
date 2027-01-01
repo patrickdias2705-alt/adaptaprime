@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { optionLabel, optionsByProduct } from "@/lib/catalog-options";
-import { quoteInterest, type Product } from "@/lib/products";
-import { getWhatsAppUrl } from "@/lib/site-config";
+import type { Product } from "@/lib/products";
+import { AddToCart } from "./Cart";
 
 type ProductQuoteProps = {
   product: Pick<Product, "slug" | "name" | "technicalData">;
@@ -44,42 +44,25 @@ export function ProductQuote({ product }: ProductQuoteProps) {
     return pick?.group === groupIndex && pick.height === height;
   }
 
-  function cta(source: string, className = "") {
-    const interest = !group && choice ? optionLabel(choice) : quoteInterest(product, group, pick?.height);
-    const href = getWhatsAppUrl(`quero um orçamento de ${interest}`);
+  const variant = group
+    ? [group.connection, group.configuration, pick?.height && `altura ${pick.height} mm`].filter(Boolean).join(" · ")
+    : choice ? String(choice.row) : "";
 
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className={`whatsapp-cta ${className}`}
-        data-whatsapp-cta="true"
-        data-lead-source={source}
-        data-lead-stage="product"
-        data-lead-interest={interest}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG icon */}
-        <img src="/icons/whatsapp.svg" alt="" width="22" height="22" />
-        <span>
-          Cotar no WhatsApp
-          <small>{group ? `Já vai com a medida: ${picked}` : choice ? "Opção incluída na mensagem" : "Fale direto com o time comercial"}</small>
-        </span>
-      </a>
-    );
+  function cta(source: string) {
+    return <AddToCart product={product.slug} variant={variant} origin={source} />;
   }
 
   return (
     <>
       {options.length > 0 && <div className="catalog-variants">
-        <h2>{options.length === 1 ? "Opção do catálogo" : "Escolha a opção para cotar"}</h2>
+        <h2>{options.length === 1 ? "Opção do catálogo" : "Escolha a opção"}</h2>
         {options.length === 1 ? <p>{optionLabel(options[0])}</p> :
-          <select className="catalog-choice" aria-label="Opção para cotação" value={group ? "" : choice?.row ?? ""}
+          <select className="catalog-choice" aria-label="Opção do produto" value={group ? "" : choice?.row ?? ""}
             onChange={event => { setPick(null); setSelected(Number(event.target.value)); }}>
             <option value="">Consultar a equipe</option>
             {options.map(option => <option key={option.row} value={option.row}>{optionLabel(option)}</option>)}
           </select>}
-        {groups.length > 0 && <p>Se preferir, escolha uma medida abaixo para substituir a opção na mensagem.</p>}
+        {groups.length > 0 && <p>Se preferir, escolha uma medida abaixo para substituir a opção no carrinho.</p>}
       </div>}
       {groups.length ? (
         <section className="product-technical" aria-labelledby="product-technical-title">
@@ -122,7 +105,7 @@ export function ProductQuote({ product }: ProductQuoteProps) {
                       aria-pressed={isPicked(groupIndex)}
                       onClick={() => setPick(isPicked(groupIndex) ? null : { group: groupIndex })}
                     >
-                      <strong>Cotar {item.connection}</strong>
+                      <strong>Escolher {item.connection}</strong>
                     </button>
                   </div>
                 )}
@@ -131,7 +114,7 @@ export function ProductQuote({ product }: ProductQuoteProps) {
           </div>
           <p className="product-technical__note">
             <span aria-hidden="true">i</span>
-            Não achou ou ficou em dúvida? Chame assim mesmo: confirmamos medida e disponibilidade antes do envio.
+            Não achou ou ficou em dúvida? Adicione o produto e confirme a medida com a equipe no WhatsApp.
           </p>
         </section>
       ) : null}

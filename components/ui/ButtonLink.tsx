@@ -29,7 +29,7 @@ export function ButtonLink({
       href={href}
       className={`button-link button-link--${variant} ${className}`}
       aria-label={ariaLabel}
-      target={external ? "_blank" : undefined}
+      target={external && !href.startsWith("https://wa.me/") ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
       data-whatsapp-cta={leadSource ? "true" : undefined}
       data-lead-source={leadSource}

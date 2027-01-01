@@ -18,5 +18,5 @@ export async function generateMetadata({ params }: Props) {
 export default async function OfferPage({ params }: Props) {
   const { id } = await params;
   if (!offers.some(o => o.id === id)) notFound();
-  return <Storefront featured={id} />;
+  return <Storefront featured={id} campaign />;
 }

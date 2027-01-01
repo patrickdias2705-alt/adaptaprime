@@ -5,6 +5,7 @@ import "./globals.css";
 import "./store.css";
 import "./catalog.css";
 import "./interactions.css";
+import "./cart.css";
 
 export const metadata: Metadata = {
   metadataBase: siteConfig.siteUrl ? new URL(siteConfig.siteUrl) : undefined,

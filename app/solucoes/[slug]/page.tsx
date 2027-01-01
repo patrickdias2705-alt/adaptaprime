@@ -172,10 +172,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   A equipe Adapta Prime orienta sobre aplicações e disponibilidade
                   conforme a necessidade informada.
                 </p>
-                <Link
+                <a
                   href={categoryWhatsappHref}
                   className="text-link"
-                  target={categoryWhatsappExternal ? "_blank" : undefined}
                   rel={categoryWhatsappExternal ? "noreferrer" : undefined}
                   data-whatsapp-cta="true"
                   data-lead-stage="category"
@@ -183,7 +182,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   data-lead-interest={category.name}
                 >
                   Solicitar atendimento <i aria-hidden="true">↗</i>
-                </Link>
+                </a>
               </div>
             )}
           </div>
